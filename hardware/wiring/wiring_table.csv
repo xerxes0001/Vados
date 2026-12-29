@@ -1,0 +1,73 @@
+id,circuit,from_component,from_pin,to_component,to_pin,signal,wire_color,gauge_awg,connector,notes
+P01,servo_supply,5V5A_servo_adapter,+5V,5A_servo_fuse,input,+5V_servo_raw,red,18,screw_terminal_or_ferrule,External 5 V 5 A planning adapter; mains stays outside printed enclosure; measure actual current/voltage
+P02,servo_supply,5A_servo_fuse,output,E_stop_poleA,input_+5V,+5V_servo_fused,red,18,faston_or_screw_terminal,5 A fuse + holder rated >=5 A; E-stop pole A NC cuts servo rail in hardware
+P03,servo_supply,E_stop_poleA,output_switched,servo_rail_distribution,+5V_rail,+5V_servo_switched,red,18,ring_terminal_or_wago,"E-stop-switched servo rail feeds pan/tilt/slide SG90s, PCA9685 V+ optional and ARM relay coil only; feed SG90 pair is ARM-relayed downstream"
+P04,servo_bulk,2200uF_servo_cap,+,servo_rail_distribution,+5V_rail,bulk_cap_plus,red,18,PCB/terminal,Observe polarity; >=10 V low-ESR near servo rail distribution
+P05,servo_bulk,2200uF_servo_cap,-,star_ground,0V,bulk_cap_minus,black,18,ring_terminal,Common star point
+P06,pca_power,servo_rail_distribution,+5V_rail,PCA9685,V+,pca_vplus,red,18,terminal_block,Optional servo bus supply; ensure PCA9685 V+ never back-feeds logic VCC
+P07,pca_power,ESP32_S3_CAM,3V3,PCA9685,VCC,logic_3V3,orange,22,header/JST,3.3 V logic only (~10 mA); do NOT feed 5 V to VCC
+P08,logic_supply,USB_charger_5V2A,+5V,ESP32_S3_CAM,USB_5V_input,logic_5V,red_usb_cable,20_or_USB_cable,USB connector,Separate USB charger/5 V >=2 A logic supply; stays up when E-stop opens both +5 V rails
+P09,ground,ESP32_S3_CAM,GND,PCA9685,GND,logic_gnd,black,22,header/JST,Keep logic ground separate from high-current returns until single star
+P10,ground,star_ground,0V,servo_rail_distribution,0V,servo_gnd_bus,black,18,ring_terminal_or_wago,All servo 0 V returns and servo adapter 0 V join at star
+P11,ground,star_ground,0V,USB_charger,0V,logic_supply_gnd,black,18,terminal_or_USB_shell,Only one star point ties logic and power grounds
+M01,motor_supply,5V10A_motor_adapter,+5V,10A_motor_fuse,input,+5V_motor_raw,red,18,screw_terminal_or_ferrule,Dedicated external 5 V >=10 A planning adapter for four motors; mains outside enclosure; measure four-motor inrush
+M02,motor_supply,10A_motor_fuse,output,E_stop_poleB,input_+5V,+5V_motor_fused,red,18,faston_or_screw_terminal,10 A fuse + holder rated >=10 A; pole B NC of same 2-pole latching E-stop; verify startup does not nuisance-blow
+M03,motor_supply,E_stop_poleB,output_switched,motor_rail_distribution,+5V_rail,+5V_motor_switched,red,18,ring_terminal_or_wago,E-stop cuts both servo and motor +5 V rails in hardware while USB logic stays up
+M04,motor_bulk,1500uF_motor_cap,+,motor_rail_distribution,+5V_rail,motor_bulk_plus,red,18,PCB/terminal,1000-2200 uF >=10 V low-ESR near driver; observe polarity
+M05,motor_bulk,1500uF_motor_cap,-,star_ground,0V,motor_bulk_minus,black,18,ring_terminal,Common star point
+M06,motor_arm_gate,motor_rail_distribution,+5V_rail,ARM_relay_poleB,COM,motor_arm_relay_in,red,18,relay_socket,"Pole B of DPST-NO relay; contact planning >=10 A DC (prefer >=15 A), verify DC rating"
+M07,motor_arm_gate,ARM_relay_poleB,NO,motor_driver,VM,ARM_SWITCHED_MOTOR_5V,red,18,motor_driver_terminal,Four-motor driver VM only through ARM relay pole B NO; unpowered when ARM off or E-stop open
+M08,motor_driver,motor_driver,GND,star_ground,0V,motor_driver_gnd,black,18,motor_driver_terminal,Keep motor current return on 18 AWG to star; driver logic ground reference
+M09,motor_driver,motor_driver,VCC_logic,ESP32_S3_CAM,3V3_OR_LOGIC_5V,driver_logic_supply,orange,22,header/JST,Verify purchased dual H-bridge accepts 3.3 V logic/PWM; do not assume
+M10,motor_pwm,ESP32_S3_CAM,GPIO47,motor_driver,PWM_EN,FLYWHEEL_PWM_3V3,green,22,header/JST,GPIO47 PWM 0-3.3 V; 100 kOhm pulldown to star near driver so boot/floating = off; verify GPIO47 boot state
+M11,motor_output,motor_driver,OUT1_A,left_pod_upper_motor,+,MOTOR_LP_UPPER_PLUS,red,18,motor_connector,Left pod upper wheel; channel A drives left pod upper+lower pair in parallel
+M12,motor_output,motor_driver,OUT1_B,left_pod_upper_motor,-,MOTOR_LP_UPPER_MINUS,black,18,motor_connector,Left pod upper motor return; 130/180-class planning; verify driver current rating
+M13,motor_output,motor_driver,OUT1_A,left_pod_lower_motor,-,MOTOR_LP_LOWER_MINUS,black,18,motor_connector,Left pod lower motor leads reversed relative to upper for counter-rotation
+M14,motor_output,motor_driver,OUT1_B,left_pod_lower_motor,+,MOTOR_LP_LOWER_PLUS,red,18,motor_connector,Left pod lower pair; verify upper/lower rims counter-rotate with wheels removed
+M15,motor_output,motor_driver,OUT2_A,right_pod_upper_motor,+,MOTOR_RP_UPPER_PLUS,red,18,motor_connector,Right pod mirror-mounted; channel B drives right pod upper+lower pair; verify polarity on bench
+M16,motor_output,motor_driver,OUT2_B,right_pod_upper_motor,-,MOTOR_RP_UPPER_MINUS,black,18,motor_connector,Right pod upper return; swap right-pod pair leads if rim direction is reversed
+M17,motor_output,motor_driver,OUT2_A,right_pod_lower_motor,-,MOTOR_RP_LOWER_MINUS,black,18,motor_connector,Right pod lower leads reversed relative to right upper for counter-rotation
+M18,motor_output,motor_driver,OUT2_B,right_pod_lower_motor,+,MOTOR_RP_LOWER_PLUS,red,18,motor_connector,Verify all four wheel rims drive +Y at both nips before fitting wheels; 6 mm plastic BB only
+M19,motor_noise,left_pod_upper_motor,+,left_pod_upper_motor,-,C_MOTOR_LPU_100nF,ceramic_disc,22,across_motor_terminals,100 nF ceramic close to motor terminals; keep motor leads twisted
+M20,motor_noise,left_pod_lower_motor,+,left_pod_lower_motor,-,C_MOTOR_LPL_100nF,ceramic_disc,22,across_motor_terminals,100 nF ceramic close to motor terminals; keep motor leads twisted
+M21,motor_noise,right_pod_upper_motor,+,right_pod_upper_motor,-,C_MOTOR_RPU_100nF,ceramic_disc,22,across_motor_terminals,100 nF ceramic close to motor terminals; keep motor leads twisted
+M22,motor_noise,right_pod_lower_motor,+,right_pod_lower_motor,-,C_MOTOR_RPL_100nF,ceramic_disc,22,across_motor_terminals,100 nF ceramic close to motor terminals; keep motor leads twisted
+A01,arm_coil,servo_rail_distribution,+5V_rail,ARM_switch,in,+5V_arm_switch,red,22,faston/terminal,ARM key/toggle physically enables relay coil path from E-stop-switched servo rail
+A02,arm_coil,ARM_switch,out,ARM_relay,coil_+,arm_coil_plus,orange,22,terminal/relay_socket,Verify relay is wired so physical ARM switch directly breaks/energizes 5 V coil (no GPIO control)
+A03,arm_coil,ARM_relay,coil_-,star_ground,0V,arm_coil_minus,black,22,terminal/relay_socket,Flyback diode across coil (cathode to +5 V)
+A04,arm_coil,flyback_diode,cathode,ARM_relay,coil_+,flyback,black,22,diode_lead,Cathode to coil+; anode to coil-; 1N4007-class
+A05,feed_power,servo_rail_distribution,+5V_rail,ARM_relay_poleA,COM,feed_arm_relay_in,red,22,terminal/relay_socket,Pole A of ARM relay; contacts switch +5 V to BOTH parallel feed SG90s only
+A06,feed_power,ARM_relay_poleA,NO,feed_SG90_pair_5V_junction,+5V,feed_servo_5V,red,22,servo_connector,Feed SG90 pair +5 V ONLY through ARM relay pole A NO; unpowered when ARM off/E-stop; contact >=3 A DC verify
+A07,feed_power,feed_SG90_pair_5V_junction,+5V,feed_SG90_left_and_right,+5V,FEED_SERVO_PAIR_5V,red,22,servo_connector,Split to both per-pod feed SG90 +5 V pins in parallel; short pigtails; verify no single-connector current bottleneck
+A08,feed_power,feed_SG90_left_and_right,GND,star_ground,0V,FEED_SERVO_PAIR_GND,black,22,servo_connector,Both feed SG90 grounds to star; feed pair stall-class ~1.4 A planning (verify)
+A09,arm_sense,feed_SG90_pair_5V_junction,+5V,divider_ARM,top_10k,arm_sense_input,white,22,resistor_lead/header,"Tap relay-switched feed SG90 pair +5 V node (not downstream of servo connector); 10 kOhm top to GPIO38, 15 kOhm bottom star"
+A10,arm_sense,divider_ARM,midpoint,ESP32_S3_CAM,GPIO38,ARM_SENSE,white,22,header/JST,3.0 V at 5.0 V; 3.15 V at 5.25 V; microSD slot EMPTY (GPIO38=SD_CMD)
+A11,arm_sense,divider_ARM,bottom_15k,star_ground,0V,arm_sense_ret,black,22,resistor_lead,Lower resistor to ground gives safe low if sense opens
+A12,estop_sense,servo_rail_distribution,+5V_rail,divider_ESTOP,top_10k,estop_sense_input,white,22,resistor_lead/header,Take AFTER E-stop pole A; 10 kOhm 1% top; 15 kOhm 1% bottom to star ground
+A13,estop_sense,divider_ESTOP,midpoint,ESP32_S3_CAM,GPIO39,ESTOP_SENSE,white,22,header/JST,Logic stays powered on E-stop; servo rail low -> GPIO39 low -> ESTOP; motor fuse/rail not separately sensed; microSD EMPTY (GPIO39=SD_CLK)
+A14,estop_sense,divider_ESTOP,bottom_15k,star_ground,0V,estop_sense_ret,black,22,resistor_lead,Blown servo fuse/open E-stop pole A also drops rail -> ESTOP; motor rail/fuse not separately sensed
+A15,fire,ESP32_S3_CAM,GPIO42,FIRE_button,terminal_A,FIRE_SENSE,blue,22,stationary_2m_cable,Internal pull-up; 100 nF from GPIO42 to GND near ESP32; physical FIRE only
+A16,fire,FIRE_button,terminal_B,star_ground,0V,FIRE_RETURN,black,22,stationary_2m_cable,Momentary NO; pressed=GND=LOW; 2 m stationary cable with strain relief (no wearable remote)
+A17,spare,ESP32_S3_CAM,GPIO14_spare,test_pad,spare_14,SPARE_14,unassigned,22,test_pad,Unused; keep isolated (optional future motor-rail sense divider)
+A18,spare,ESP32_S3_CAM,GPIO21_spare,test_pad,spare_21,SPARE_21,unassigned,22,test_pad,Unused; keep isolated
+L01,led_data,ESP32_S3_CAM,GPIO41,74AHCT125,1A_input,LED_DATA_3V3,green,22,header/JST,3.3 V logic input; tie 1OE# to GND; unused inputs to GND
+L02,led_data,74AHCT125,1Y_output,WS2812_ring,DIN,LED_DATA_5V,green,22,ring_pad/header,330 Ohm series near ring; 5 V data from shifter; firmware brightness cap <=25%
+L03,led_power,USB_charger_5V2A,+5V,74AHCT125,VCC,shifter_5V,red,22,header,100 nF decoupling at IC; LED logic from USB logic supply not servo/motor rail
+L04,led_power,USB_charger_5V2A,+5V,WS2812_ring,+5V,ring_5V,red,22,ring_pad/header,100 nF-470 uF local decoupling recommended; LED current <=0.24 A worst-case at cap (verify)
+L05,led_ground,74AHCT125,GND,star_ground,0V,shifter_gnd,black,22,header,Unused gate outputs unconnected
+L06,led_ground,WS2812_ring,GND,star_ground,0V,ring_gnd,black,22,ring_pad/header,Common ground at star
+I01,i2c_sda,ESP32_S3_CAM,GPIO1,PCA9685,SDA,I2C_SDA,green,22,header/JST,3.3 V I2C address 0x40; add 4.7 kOhm pull-up to 3.3 V only if module lacks pull-ups
+I02,i2c_scl,ESP32_S3_CAM,GPIO2,PCA9685,SCL,I2C_SCL,yellow,22,header/JST,GPIO2 onboard LED may flicker; tolerated/optional LED removal
+S00,servo_signal,PCA9685,ch0,pan_MG996R,signal,CH0_pan_MG996R,white_or_orange,22,servo_3pin_or_header,Pan MG996R; +5 V from E-stop servo rail; GND star
+S01,servo_signal,PCA9685,ch1,tilt_MG996R,signal,CH1_tilt_MG996R,white_or_orange,22,servo_3pin_or_header,Tilt MG996R; +5 V from E-stop servo rail; GND star
+S02,servo_signal,PCA9685,ch2,feed_SG90_left_and_right,signal,CH2_feed_pair_SG90,white_or_orange,22,servo_3pin_or_header,Two per-pod feed SG90 signal inputs wired in parallel to ch2; +5 V via ARM relay pole A (A07); rest 1500 us / push 1050 us
+S03,servo_signal,PCA9685,ch3,left_slide_SG90,signal,CH3_left_slide_SG90,white_or_orange,22,servo_3pin_or_header,Left lateral shield/pod slide SG90 in fixed cradle; +5 V E-stop servo rail; calibrate endpoints before powering pod
+S04,servo_signal,PCA9685,ch4,right_slide_SG90,signal,CH4_right_slide_SG90,white_or_orange,22,servo_3pin_or_header,Right lateral shield/pod slide SG90 in fixed cradle; +5 V E-stop servo rail; calibrate endpoints before powering pod
+S05,reserved_unused,PCA9685,ch5_ch8,none,none,RESERVED_NO_ACTUATOR,none,none,none,No mobile-base hip/belly-disc hardware exists in this stationary design; do not wire or populate
+S06,reserved_unused,PCA9685,ch9,none,none,RESERVED_NO_ACTUATOR,none,none,none,Legacy ch9 deploy is RESERVED/UNUSED in stationary CAD; do not connect a servo; reconcile firmware before power
+S07,servo_power,servo_rail_distribution,+5V_rail,pan_MG996R_and_tilt_MG996R,+5V,SERVO_PWR_PAN_TILT,red,18_bus_then_short_22_pigtail,servo_connector,18 AWG main bus; keep branches short; verify voltage/current
+S08,servo_power,servo_rail_distribution,+5V_rail,slide_SG90_L_and_R,+5V,SERVO_PWR_SLIDES,red,18_bus_then_short_22_pigtail,servo_connector,18 AWG main bus; short branches; fixed-cradle slide servos
+S09,servo_ground,servo_rail_distribution,0V,pan_tilt_and_slide_servos,GND,SERVO_GND_RETURN,black,18_bus_then_short_22_pigtail,servo_connector,Return pan/tilt/slide grounds to star; feed SG90 grounds use A08; do not daisy-chain logic sense returns
+S10,unused,microSD_slot,empty,none,none,DO_NOT_POPULATE,none,none,none,GPIO38/39 used for ARM/E-stop sense; leave microSD slot physically EMPTY
+S11,camera,ESP32_S3_CAM,onboard_camera_connector,OV2640_OV5640,FPC,CAMERA_DVP,onboard,FPC,FPC connector,Camera pin map assumed in legacy config.h; verify FNK0085 board schematic before flashing
+S12,camera,ESP32_S3_CAM,onboard_camera_connector,camera_module,SCCB/I2C,CAMERA_SCCB_GPIO4_5,onboard,FPC,Camera SIOD=GPIO4 SIOC=GPIO5; do not also wire to PCA9685 bus

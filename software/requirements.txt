@@ -1,0 +1,17 @@
+# OVIS-1 reference host/software stack.
+# The protocol, controller model, simulator and dashboard run with the
+# Python standard library alone; the packages below are optional for the
+# desktop dashboard / webcam tracking / tests.
+#
+# Core host runtime (stdlib only): python3 >= 3.10
+#
+# Optional extras:
+pillow>=10.0        # dashboard rendering / image overlays
+numpy>=1.24         # optional detector / overlay math
+#
+# Optional webcam person detector (not installed in this build environment):
+# opencv-python>=4.8
+# pyside6>=6.5       # optional native desktop shell, if desired
+#
+# Optional dev/test:
+# pytest>=7.4

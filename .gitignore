@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.model-swarm/
+.pio/
+firmware/**/include/secrets.h
+software/logs/
+software/audio/*.tmp
+.DS_Store
