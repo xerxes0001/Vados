@@ -1,5 +1,8 @@
 # OVIS-1 ESP32-S3 firmware — legacy source, NOT reconciled or powered
 
+The default twin-layout configuration is deliberately blocked at compile time.
+See the [release review](../docs/RELEASE_STATUS.md).
+
 > **HARD GATE — DO NOT POWER SERVOS/MOTORS FROM THIS FIRMWARE.**
 > This directory contains legacy pre-existing ESP32-S3 source from the
 > previous twin-layout iteration (published only as an unreconciled planning

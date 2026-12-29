@@ -7,3 +7,9 @@ firmware/**/include/secrets.h
 software/logs/
 software/audio/*.tmp
 .DS_Store
+
+# Generated CAD exports and retired distribution bundles
+/cad/exports/
+/OVIS-1_STLs/
+/OVIS-1_STLs.zip
+/OVIS-1_Complete.zip

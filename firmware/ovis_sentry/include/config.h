@@ -55,6 +55,12 @@ enum ServoChannel : uint8_t {
 // remain in safety.cpp behind this switch (set 0 for the legacy gel bench).
 #define OVIS_TWIN_BARREL_LAYOUT 1
 
+// The legacy deployment state cannot establish the stationary hardware state.
+// Reject the incompatible build before it can produce a flashable image.
+#if OVIS_TWIN_BARREL_LAYOUT
+#error "OVIS-1 release hold: legacy controller incompatible with stationary CAD. See docs/RELEASE_STATUS.md"
+#endif
+
 // Safe power-on pulse defaults (microseconds).  Calibrate every endpoint on the
 // bench with servo horns removed before attaching linkages.
 #define SERVO_US_MIN         500

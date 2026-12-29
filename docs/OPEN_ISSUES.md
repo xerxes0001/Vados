@@ -1,7 +1,6 @@
 # OVIS-1 open issues, gates and unverified work
 
-Status snapshot: **CAD/source planning snapshot published in standalone Vados
-(public `main`); source working tree remains uncommitted.** `cad/verification.json`
+**Historical hidden-hub snapshot.** See the [current release review](RELEASE_STATUS.md). `cad/verification.json`
 reports `PASS_CAD_SOURCE_VERIFIED` with 0 CAD failures and all 19 targets true
 (including `hidden_hub_no_visible_base_deck`, `no_floor_ballast_plate` and
 `hidden_hub_checks`), but physical/electrical/firmware gates below remain

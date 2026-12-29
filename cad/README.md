@@ -1,5 +1,8 @@
 # OVIS-1 CAD pipeline
 
+> **Historical hidden-hub source.** See the [release review](../docs/RELEASE_STATUS.md).
+> The saved report describes a past run. Generated files are no longer tracked.
+
 CadQuery 2.8.0 parametric model of the **stationary tripod OVIS-1** with a
 hidden fixed tripod hub + flush bottom cap (retained powered MG996R waist pan
 inside), twin 6 mm BB barrel pods carried on lateral T-rail slides and three

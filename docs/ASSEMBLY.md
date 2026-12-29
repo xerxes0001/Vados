@@ -38,8 +38,8 @@
 
 ## 1. Printable parts (24 bodies: 21 installed bodies / 26 installed prints + 3 print-only/optional)
 
-Sources: `cad/assembly.py` (`all_printable_parts()`), `cad/exports/stl/`,
-`OVIS-1_STLs/`, `docs/MASS_REPORT.md`, `docs/gallery/parts.png`.
+Historical inventory only. The generated packages were withdrawn.
+See the [release review](RELEASE_STATUS.md).
 
 | Group | Parts and qty |
 |---|---|

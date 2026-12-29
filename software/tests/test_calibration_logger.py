@@ -101,6 +101,11 @@ class CalibrationTests(unittest.TestCase):
             calibrate.main(["--help"])
 
 
+def read_csv(path):
+    with path.open(newline="", encoding="utf-8") as stream:
+        return list(csv.reader(stream))
+
+
 class LoggerTests(unittest.TestCase):
     def test_logger_writes_headers_detections_state_and_shot(self):
         with tempfile.TemporaryDirectory() as td:
@@ -117,17 +122,17 @@ class LoggerTests(unittest.TestCase):
                     log.log_shot(1000, 2, source="wifi")
                 with self.assertRaises(ValueError):
                     log.log_shot(1000, 0)
-            det_rows = list(csv.reader((Path(td) / "detections.csv").open()))
+            det_rows = read_csv(Path(td) / "detections.csv")
             self.assertEqual(tuple(det_rows[0]), logger.DETECTIONS_HEADER)
             self.assertEqual(len(det_rows), 2)
             self.assertEqual(det_rows[1][-1], "1")
-            state_rows = list(csv.reader((Path(td) / "state.csv").open()))
+            state_rows = read_csv(Path(td) / "state.csv")
             self.assertEqual(tuple(state_rows[0]), logger.STATE_HEADER)
             self.assertIn("walk_state", state_rows[0])
             self.assertIn("deploy_out", state_rows[0])
             self.assertIn("deploy_settled", state_rows[0])
             self.assertEqual(len(state_rows), 2)
-            shot_rows = list(csv.reader((Path(td) / "shots.csv").open()))
+            shot_rows = read_csv(Path(td) / "shots.csv")
             self.assertEqual(len(shot_rows), 2)
             self.assertEqual(shot_rows[1][3], logger.PHYSICAL_FIRE_SOURCE)
 
@@ -171,7 +176,7 @@ class LoggerTests(unittest.TestCase):
                 log.log_controller_step(1310, out)
                 self.assertEqual(out.launch_phase, "feed")
                 self.assertEqual(out.shots_fired, 1)
-            shots = list(csv.reader((Path(td) / "shots.csv").open()))
+            shots = read_csv(Path(td) / "shots.csv")
             self.assertEqual(len(shots), 2)
 
     def test_logger_closed_rejects_writes(self):

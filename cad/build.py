@@ -138,8 +138,17 @@ def _walk_failures(node, path, out):
             _walk_failures(v, f"{path}[{i}]", out)
 
 
-def summarize(res, stl_report, step_report):
+def summarize(res, stl_report, step_report, *, skip_stl=False, skip_step=False):
     failures = []
+    expected = set(res["parts"])
+    if not skip_stl and set(stl_report) != expected:
+        failures.append("STL inventory differs from checked parts")
+    if not skip_step:
+        if set(step_report.get("parts", {})) != expected:
+            failures.append("STEP inventory differs from checked parts")
+        for label in ("stationary", "open", "combined_stationary_copy"):
+            if not step_report.get(label):
+                failures.append(f"missing STEP assembly: {label}")
     for name, p in res["parts"].items():
         if not p["valid_brep"]:
             failures.append(f"part {name}: invalid BRep")
@@ -152,6 +161,8 @@ def summarize(res, stl_report, step_report):
             failures.append(f"STL {name}: not watertight")
         if not s["winding_consistent"]:
             failures.append(f"STL {name}: winding inconsistent")
+        if not s.get("is_volume"):
+            failures.append(f"STL {name}: not a positive closed volume")
         if not s["fits_bed_220x220x250"]:
             failures.append(f"STL {name}: does not fit bed")
     _walk_failures(res.get("static_clearance", {}), "static_clearance", failures)
@@ -207,9 +218,13 @@ def summarize(res, stl_report, step_report):
             failures.append(f"target not met: {k}")
 
     status = "PASS_CAD_SOURCE_VERIFIED" if not failures else "FAIL_CAD_CHECKS"
+    if not failures and (skip_stl or skip_step):
+        status = "PARTIAL_CAD_CHECKS"
     summary = {
         "status": status,
-        "cad_source_checks_passed": not failures,
+        "cad_source_checks_passed": status == "PASS_CAD_SOURCE_VERIFIED",
+        "release_status": "HOLD",
+        "release_review": "docs/RELEASE_STATUS.md",
         "failures": failures,
         "targets": targets,
         "not_verified": [
@@ -367,10 +382,12 @@ def write_mass_report(res, summary):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--skip-checks", action="store_true", help="do not rerun checks; reuse existing cad/verification.json? not supported: skip checks")
+    ap.add_argument("--skip-checks", action="store_true", help="export only; do not reuse previous check results")
     ap.add_argument("--skip-step", action="store_true")
     ap.add_argument("--skip-stl", action="store_true")
     args = ap.parse_args()
+    if args.skip_checks or args.skip_step or args.skip_stl:
+        print("PARTIAL RUN: no new verification report. Previous reports are historical only.", flush=True)
     t0 = time.time()
     STL_DIR.mkdir(parents=True, exist_ok=True)
     STEP_PARTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -391,28 +408,17 @@ def main():
         print("Exporting STEP assemblies...", flush=True)
         step_report = export_step_all()
     if args.skip_checks:
-        if VERIFICATION.exists():
-            res = json.loads(VERIFICATION.read_text())
-            res["stl"] = stl_report or res.get("stl", {})
-            res["step"] = step_report or res.get("step", {})
-            summary = summarize(res, res["stl"], res["step"])
-            res["summary"] = summary
-            VERIFICATION.write_text(json.dumps(res, indent=2, default=str) + "\n")
-            write_mass_report(res, summary)
-            print(f"STATUS {summary['status']} failures={len(summary['failures'])} runtime={round(time.time()-t0,1)}s")
-            if summary["failures"]:
-                raise SystemExit(1)
-            return
-        print("No existing verification.json; running checks instead.", flush=True)
+        return
     print("Running CAD checks (source/CAD only; several minutes)...", flush=True)
     res = checks.run_all(include_static=True)
     res["stl"] = stl_report
     res["step"] = step_report
-    summary = summarize(res, stl_report, step_report)
+    summary = summarize(res, stl_report, step_report, skip_stl=args.skip_stl, skip_step=args.skip_step)
     res["summary"] = summary
-    VERIFICATION.write_text(json.dumps(res, indent=2, default=str) + "\n")
-    print(f"Wrote {VERIFICATION.relative_to(ROOT)}", flush=True)
-    write_mass_report(res, summary)
+    if not (args.skip_step or args.skip_stl):
+        VERIFICATION.write_text(json.dumps(res, indent=2, default=str) + "\n")
+        print(f"Wrote {VERIFICATION.relative_to(ROOT)}", flush=True)
+        write_mass_report(res, summary)
     print(f"STATUS {summary['status']} failures={len(summary['failures'])} runtime={round(time.time()-t0,1)}s")
     if summary["failures"]:
         for f in summary["failures"][:30]:

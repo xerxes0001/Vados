@@ -1,5 +1,8 @@
 # OVIS-1 printing guide — stationary tripod with hidden hub (planning)
 
+> **Retired planning notes.** The [release is on hold](RELEASE_STATUS.md).
+> No current print set is available. The inventory below is historical.
+
 > **No STL has been physically printed or fit-tested.** Masses are planning
 > estimates (not slicer results); verify dimensions, layer strength and fit
 > yourself. Projectiles are **6 mm plastic airsoft BBs only**; ANSI Z87.1/EN166
@@ -50,16 +53,7 @@
      the yoke's blind Ø2.6 × 8.0 mm pilots (1.2 mm tip clear).
    The old pan 4× M3×12 + 4× nuts + 8× washers and the Lazy Susan bearing
    (S05) are no longer used.
-4. Print the **24 unique STL bodies** from `cad/exports/stl/` (also in
-   `OVIS-1_STLs/`): **21 installed bodies = 26 installed prints**, plus
-   3 print-only/optional bodies. All fit a 220×220×250 mm bed as exported
-   (sorted dimensions and masses in `docs/MASS_REPORT.md`). STL exports are
-   normalized to bed XY centre, min Z=0. The five left-hand mirrored bodies
-   (`shield_left`, `pod_module_left`, `pod_feed_pusher_left`,
-   `pod_feed_crank_left`, `slide_crank_left`) are **distinct installed
-   parts, qty 1 each** — do not skip them. Print-only/optional bodies are
-   `fit_coupon`, `pan_mount_test_coupon` and
-   `foot_pad_stationary_optional` (qty 0 installed mass).
+4. The retired inventory listed 24 body types: 21 installed types and three test or optional types.
 
 ## 1. Printable bodies, materials and quantities
 
@@ -167,8 +161,7 @@ temperature/cooling/tolerance are printer-specific.
   set: no drum, plug, hip discs, guide bushings, drive links, test rig,
   `base_tray`, `base_deck`, `pan_mount_left`, `pan_mount_right` or floor
   ballast plate. Do not print deleted or stale STLs from the broader source
-  tree; use `OVIS-1_STLs/` or the 24 current files in `cad/exports/stl/`, and
-  regenerate exports from `cad/build.py` if needed.
+  tree. The former export folder and ZIP are obsolete.
 
 ## 3. Post-print inspection before assembly
 
