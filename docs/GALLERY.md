@@ -26,6 +26,29 @@ rail-slide side shields/pods.
 | [`exploded.png`](gallery/exploded.png) | Exploded assembly view: shell, hidden hub → bottom cap → legs/petals → turntable → yoke/cradle, shields, pods, drive parts and references |
 | [`parts.png`](gallery/parts.png) | Printable-part array (24 unique bodies: 21 installed bodies = 26 installed prints + 3 print-only/optional; rendered from STL set) |
 
+## Mechanism animation
+
+[`gallery/mechanism_simulation.html`](gallery/mechanism_simulation.html) —
+33-frame CAD animation (also as
+[`mechanism_simulation.gif`](gallery/mechanism_simulation.gif), 1.4 MB, and
+[`mechanism_simulation.webp`](gallery/mechanism_simulation.webp), 0.55 MB):
+
+1. closed, shields covering the side barrel pods;
+2. each side SG90 turns a 26 mm crank in the pod-top Scotch-yoke slot, sliding
+   the barrel pod + shield module **+52 mm outboard per side** on the fixed
+   T-rail (11 mm rail overlap remains open);
+3. fully open (268.9 mm width), twin 6 mm BB barrels pointing forward;
+4. powered waist MG996R pans the turntable + shell + pods + shields **+80° to
+   −80°** while the hub, cap, legs and three petals stay fixed;
+5. reverse slide closes the pods/shields.
+
+It is a kinematic CAD render, not a physical/dynamic test: no BB has dropped,
+no servo has moved, nothing has been fired. Launcher motors/flywheels are drawn
+opaque so shield occlusion stays correct.
+
+Render it with:
+`PYTHONPATH=cad:tools python3 cad/mechanism_sim.py`
+
 Reference input and notes: [`docs/REFERENCE.md`](REFERENCE.md) and
 [`docs/reference/reference_photo.jpg`](reference/reference_photo.jpg).
 

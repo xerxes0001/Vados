@@ -160,6 +160,9 @@ Updated CAD renders in `docs/gallery/`:
 - `open_front.png`, `front.png`, `side_right.png`, `rear_iso.png`, `top.png`
 - `twin_pods.png`, `exploded.png` (hub → cap → legs/petals → turntable →
   yoke/cradle), `parts.png` (24 printable STL bodies)
+- **Mechanism animation:** `mechanism_simulation.gif` / `.webp` / `.html` —
+  closed → shields + barrel pods slide +52 mm/side → fully open → waist pan
+  ±80° → close (`cad/mechanism_sim.py`)
 
 All images are CPU software renders of CAD envelopes, **not photographs of a
 physical build**. See `docs/GALLERY.md` for captions.

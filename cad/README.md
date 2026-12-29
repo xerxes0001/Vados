@@ -41,6 +41,7 @@ white shield-like leg petals.
 | `checks.py` | Part validity/single-solid/bed fit (24 bodies), static closed/open clearances, tilt −10°/+20° and pan ±80° poses, lateral slide offsets 0/13/26/39/52 mm + pin-in-slot/rail overlap, feed stroke 0/12/24 mm, shield bay coverage/clearance, attachment-feature probes, twin BB channel/flywheel gap, **`pan_mount_check`** (clamp-bar seats, 4 ear pilots/back walls/ring material, below clearance, 30-step straight-up insertion sweep, cap csk holes/slices/pilot probes, no protrusion, harness notch, hub-cavity ear-tip check), **`hub_check`** (static hub/cap/turntable/shell/yoke overlap pairs + contact heights, wall electronics vs hub/cap/pan/turntable/shell and board-board, leg-root pilots/bores/ring material, shell-lug and yoke-base turntable screws, petal hiding gap), tilt mount (shared −X datum, pilots, driver access, horn notch/bore, sweep), coupon consistency, mass/COM/support/cradle balance |
 | `build.py` | Delete stale exports, export normalized STLs, per-part STEP and assembly STEPs; run checks/summarize; write `verification.json` and `docs/MASS_REPORT.md` |
 | `gallery.py` | CPU software renderer for `docs/gallery/*.png` using actual BRep/STL geometry (`--only` optional) |
+| `mechanism_sim.py` | 33-frame CPU-rendered mechanism animation: slide closed → +52 mm/side open → ±80° waist pan → close; writes `docs/gallery/mechanism_simulation.gif/.webp/.html` (caches meshes in a temp work dir) |
 | `util.py` | Small geometry helpers |
 | `verification.json` | Machine-readable final targeted CAD results, geometry, masses, clears, artifacts and explicit non-verified gates |
 | `exports/` | Generated current artifact tree (`stl/`, `step/`, `step/parts/`); obsolete base/tray/deck/pan-mount and mobile-base exports are deleted |
@@ -57,6 +58,9 @@ PYTHONPATH=cad python3 cad/build.py --skip-checks
 # Render all/current or one gallery view (~CPU only):
 PYTHONPATH=cad:tools python3 cad/gallery.py
 PYTHONPATH=cad:tools python3 cad/gallery.py --only reference_rear.png
+
+# 33-frame mechanism animation (GIF/WebP/HTML, ~1–2 min depending on mesh cache):
+PYTHONPATH=cad:tools python3 cad/mechanism_sim.py
 ```
 
 Dependencies on build host: Python 3.12, CadQuery 2.8.0, numpy, scipy, trimesh,
