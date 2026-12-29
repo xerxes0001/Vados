@@ -1,8 +1,9 @@
 # OVIS-1 ESP32-S3 firmware — legacy source, NOT reconciled or powered
 
 > **HARD GATE — DO NOT POWER SERVOS/MOTORS FROM THIS FIRMWARE.**
-> This directory contains pre-existing uncommitted ESP32-S3 source from the
-> previous twin-layout iteration. It has **not been compiled or flashed** in
+> This directory contains legacy pre-existing ESP32-S3 source from the
+> previous twin-layout iteration (published only as an unreconciled planning
+> snapshot in Vados). It has **not been compiled or flashed** in
 > this stationary rebuild, and it is **not reconciled** with the current
 > stationary CAD or wiring plan. Preserve unrelated pre-existing gel/portal/
 > stepper/tilt work and the existing `OVIS_TWIN_BARREL_LAYOUT` / gel path when
@@ -16,7 +17,7 @@
 
 ## 1. Known mismatch vs current stationary CAD/wiring
 
-The stationary CAD (all work uncommitted) removed the mobile base and ch9
+The stationary CAD removed the mobile base and ch9
 carriage deploy and changed the side shields to lateral T-rail slides. The
 current source still reflects the older layout:
 
@@ -34,8 +35,8 @@ current source still reflects the older layout:
 
 Also inspect/clean legacy terminology in `config.h`, `safety.h`, `safety.cpp`,
 `servos.cpp`, `main.cpp` and `protocol.cpp` (protocol may still expose legacy
-`walk`/deploy telemetry). Do **not** revert the pre-existing uncommitted gel
-path or twin-layout switch; make a deliberate, reviewed reconciliation.
+`walk`/deploy telemetry). Do **not** revert the pre-existing gel path or
+twin-layout switch; make a deliberate, reviewed reconciliation.
 
 ## 2. Files
 
@@ -71,7 +72,8 @@ path or twin-layout switch; make a deliberate, reviewed reconciliation.
 - **Not compiled, not flashed, no tests on MCU.** Do not run PlatformIO build
   and connect hardware as if verified; first reconcile code and review diff.
 - Before any power-up: close CAD/hardware gates in `docs/OPEN_ISSUES.md`
-  (measure MG996R and finalize pan mounts; verify S20; reconcile channel map
+  (measure the purchased MG996R, fit coupons and finalize all MG996R-interface
+  parts; verify S20; reconcile channel map
   and remove/disable legacy wing/deploy/mobility logic; confirm slide/shield
   interlock and preserve 350/250/150 timing + 1500/1050 feed pulse). Preserve
   unrelated gel firmware edits and `OVIS_TWIN_BARREL_LAYOUT` path.

@@ -1,7 +1,7 @@
 # OVIS-1 host software/simulation status (legacy model caveat)
 
-> **Host simulation only — not firmware, not hardware.** The pre-existing
-> uncommitted Python host model (`software/ovis/`) still contains legacy
+> **Host simulation only — not firmware, not hardware.** The legacy
+> pre-existing Python host model (`software/ovis/`) still contains legacy
 > wing/deploy and hip/belly-disc/mobility logic from the previous iteration. It
 > has **not been reconciled** with the stationary CAD revision (no mobile base,
 > no hinged wings, no ch9 deploy; lateral slide SG90s intended on ch3/ch4,
@@ -53,7 +53,7 @@ not be treated as a verification artifact for the stationary design.
    (1500/1050 µs planning pulse) and preserve **350 ms spin-up → 250 ms feed
    pulse → 150 ms coast/retract** timing unless bench tests justify a change.
 3. Update protocol/model/logger/dashboard/showcase/tests and docs. Preserve
-   unrelated gel/portal/stepper/tilt work and the pre-existing uncommitted gel
+   unrelated gel/portal/stepper/tilt work and the pre-existing gel
    firmware path/`OVIS_TWIN_BARREL_LAYOUT` switch; do not overwrite them.
 4. Re-run host tests and firmware build/bench tests only after edits; record
    actual results honestly. Until then, treat the host model as **legacy

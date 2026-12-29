@@ -169,7 +169,7 @@ def main(only=None):
     if need("side_right.png", "side_right"):
         render("side_right.png", closed_meshes, 84, 8,
                "Right side · shield closed",
-               "Curved white shield covers the stowed side pod bay · three black legs under white shield petals · low compact stand with base tray/deck (no walking drum)",
+               "Curved white shield covers the stowed side pod bay · three black legs under white shield petals · powered waist pan kept inside the hidden hub + flush bottom cap (no visible tray/deck)",
                height=900, zoom=1.03)
 
     # 6. Rear three-quarter, closed.
@@ -182,7 +182,7 @@ def main(only=None):
     if need("top.png", "top"):
         render("top.png", open_meshes, 18, 78,
                "Top / plan view · shields and pods open",
-               "Both side shields and pods slid 52 mm outboard on fixed cradle T-rails (11 mm open rail overlap) · three petals at 30°/150°/270° · compact base tray/deck below")
+               "Both side shields and pods slid 52 mm outboard on fixed cradle T-rails (11 mm open rail overlap) · three petals at 30°/150°/270° · hidden tripod hub + flush bottom cap inside the petals (no visible base deck)")
 
     # 8. Twin pod mechanical detail (shell/legs/petals/base hidden).
     if need("twin_pods.png", "twin_pods"):
@@ -198,39 +198,37 @@ def main(only=None):
     # 9. Exploded stationary assembly (printed parts only).
     if need("exploded.png", "exploded"):
         offsets = {
-            "base_tray": (0, 0, -24),
+            "hub_bottom_cap": (0, 0, -30),
             "leg_stationary_front_right": (28, 26, -8),
             "leg_stationary_front_left": (-28, 26, -8),
             "leg_stationary_rear": (0, -34, -8),
             "petal_front_right": (44, 38, 8),
             "petal_front_left": (-44, 38, 8),
             "petal_rear": (0, -52, 8),
-            "base_deck": (0, 0, 28),
-            "pan_mount_left": (-24, 0, 42),
-            "pan_mount_right": (24, 0, 42),
-            "turntable": (0, 0, 66),
-            "tilt_yoke": (0, 0, 94),
-            "cradle": (0, 0, 126),
-            "camera_mount": (0, 0, 154),
-            "shield_right": (82, 0, 164),
-            "pod_module_right": (62, 0, 154),
-            "pod_guard_cover_right": (92, 0, 150),
-            "pod_feed_pusher_right": (40, 0, 190),
-            "pod_feed_crank_right": (40, -18, 190),
-            "slide_crank_right": (62, -30, 186),
-            "shell_left": (-68, 0, 130),
-            "shell_right": (68, 0, 130),
+            "tripod_hub": (0, 0, 4),
+            "turntable": (0, 0, 44),
+            "tilt_yoke": (0, 0, 76),
+            "cradle": (0, 0, 110),
+            "camera_mount": (0, 0, 140),
+            "shield_right": (82, 0, 150),
+            "pod_module_right": (62, 0, 140),
+            "pod_guard_cover_right": (92, 0, 136),
+            "pod_feed_pusher_right": (40, 0, 178),
+            "pod_feed_crank_right": (40, -18, 178),
+            "slide_crank_right": (62, -30, 174),
+            "shell_left": (-68, 0, 116),
+            "shell_right": (68, 0, 116),
         }
         exploded = []
         for n, m in by_name_closed.items():
             base = n[:-6] if n.endswith("_right") and n.replace("_right", "_left") in by_name_closed and n.startswith(("shield", "pod_module", "pod_guard")) else n
             off = offsets.get(n, offsets.get(base, (0, 0, 0)))
             if n.startswith("shell_"):
-                off = (-68, 0, 130) if n == "shell_left" else (68, 0, 130)
+                off = (-68, 0, 116) if n == "shell_left" else (68, 0, 116)
             exploded.append(m.translated(off))
         render("exploded.png", exploded, 28, 18,
                "Exploded stationary assembly (printed parts)",
-               "Low base tray + compact deck, pan mounts, turntable, tilt yoke/cradle, lateral T-rail slide pods and curved shields, three petals + three legs, two shell halves · no walking base",
+               "Hidden tripod hub + removable flush bottom cap (replaces tray/deck/pan mounts), overhead pan-ear clamp bars, wall electronics bay, turntable with shell-lug/yoke platform, tilt yoke/cradle, lateral slide pods + curved shields, three petals + three legs, two shell halves · no walking base",
                width=1200, height=950)
 
     # 10. Printable parts contact sheet from actual exported STL files.
@@ -255,7 +253,7 @@ def main(only=None):
             sheet.paste(img, (x0, y0))
             label = name if len(name) <= 23 else name[:22] + "…"
             RL.draw_text(d, (x0 + 8, y0 + tile_h - 27), label, size=14, fill=(232, 238, 245), bold=True)
-            q = "alt" if part.print_only and part.qty == 0 else f"{part.qty}×"
+            q = "test/opt" if part.print_only and part.qty == 0 else f"{part.qty}×"
             RL.draw_text(d, (x0 + 8, y0 + tile_h - 13), f"{part.material} · {q}", size=11, fill=(144, 174, 198))
         RL.draw_text(d, (16, 12),
                      f"OVIS-1 printable STL set ({len(all_parts)} unique bodies; bed-normalised, watertight)",

@@ -38,6 +38,7 @@ MASS_REPORT = ROOT / "docs" / "MASS_REPORT.md"
 
 # Obsolete walking/base-drum artifacts from the removed walking iteration.
 STALE_STL = (
+    "base_deck", "base_tray", "pan_mount_left", "pan_mount_right",
     "base_drum", "base_drum_walk", "walking_leg", "walk_test_rig",
     "walking_foot_pad_front_right", "walking_foot_pad_front_left",
     "walking_foot_pad_rear", "belly_disc", "guide_bushing", "hip_shaft",
@@ -163,7 +164,11 @@ def summarize(res, stl_report, step_report):
     sw = res["sweeps"]
     targets = {
         "height_240_plus_minus_10": bool(abs(g["stationary_height_mm"] - 240.0) <= 10.0),
-        "low_stand_no_walking_drum": bool(g["no_walking_base_drum"] and g["base_tray_z_mm"][1] <= 5.0),
+        "hidden_hub_no_visible_base_deck": bool(
+            g["no_visible_base_tray_or_deck"] and g["no_walking_base_drum"]
+            and abs(g["hub_cap_z_world_mm"][0]) < 1e-6
+            and g["hub_z_world_mm"][1] <= 70.0
+            and g["hub_petal_min_radial_gap_mm"] >= 20.0),
         "rear_petal_centred_270deg": bool(abs(g["rear_petal_angle_deg"] - 270.0) < 0.1),
         "three_petals_three_legs": bool(
             sum(1 for p in res["parts"] if p.startswith("petal")) == 1 and res["parts"]["petal"]["qty"] == 3
@@ -173,7 +178,8 @@ def summarize(res, stl_report, step_report):
             and g["shield_open_width_mm"] > g["shield_closed_width_mm"] + 100.0),
         "rail_engagement_open_ge_10mm": bool(sw["slide"]["rail_engagement_ok"]),
         "slide_crank_pin_stays_in_slot": bool(sw["slide"]["pin_stays_in_slot_all_offsets"]),
-        "ballast_mass_approx_200g": bool(abs(g["ballast_mass_steel_g"] - 200.0) <= 5.0),
+        "no_floor_ballast_plate": bool(
+            all(not r.name.startswith("ballast_") for r in R.stationary_refs())),
         "stationary_servos_2mg996r_4sg90": bool(
             rc["stationary_servos_total"] == 6 and rc["stationary_mg996r"] == 2 and rc["stationary_sg90"] == 4),
         "no_walking_servos_or_motors": bool(
@@ -187,8 +193,13 @@ def summarize(res, stl_report, step_report):
             and sw["twin_barrels"]["nip_on_tilt_axis_height"]),
         "twin_pods_4_motors_4_flywheels": bool(
             rc["stationary_launcher_motors"] == 4 and rc["stationary_flywheels"] == 4),
-        "feed_and_shield_bay_checks": bool(
-            not sw["pan_mount"]["failures"] and sw["shield_bays"]["ok"]),
+        "shield_bay_checks": bool(sw["shield_bays"]["ok"]),
+        "mg996r_pan_tilt_mount_checks": bool(
+            not sw["pan_mount"]["failures"] and not sw["tilt_mount"]["failures"]
+            and not sw["coupon"]["failures"]),
+        "hidden_hub_checks": bool(
+            sw["hub"]["ok"] and sw["pan_mount"]["insertion_path"]["path_clear"]
+            and not sw["pan_mount"]["failures"]),
         "attachment_features_present": bool(sw["attachments"]["ok"]),
     }
     for k, v in targets.items():
@@ -204,10 +215,10 @@ def summarize(res, stl_report, step_report):
         "not_verified": [
             "No STL has been printed; dimensional fit, warping and layer strength are unverified",
             "No servo, brushed motor, flywheel, 6 mm plastic BB, bearing, shaft, magnet, switch, fuse, relay, motor driver, PCA9685 or ESP32 hardware was measured or powered",
-            "base_deck and pan_mount_left/right are PROVISIONAL TYPICAL_UNMEASURED MG996R provisions: measure the real servo and re-run CAD before final printing",
+            "MG996R geometry is the TowerPro official-datasheet NOMINAL envelope, not a measurement of the purchased clone: caliper-measure the real servo case/ears/holes/shaft and supplied horn, update params.py and re-run CAD, and print/fit pan_mount_test_coupon and fit_coupon before final-printing tripod_hub, hub_bottom_cap, tilt_yoke, cradle or other MG996R-interface parts",
             "S20 assorted hardware contents, lengths, stock and prices are UNVERIFIED; no physical fastener fit-up has been done",
             "Power/current/thermal/sag, E-stop/ARM hardware cut, four-motor driver, flywheel pinch/rotation direction, 6 mm BB feed/deploy timing and any firing test are UNRUN; safety scope is 6 mm plastic airsoft BBs only, with ANSI Z87.1/EN166 eye protection, controlled backstop and wheel guards/enclosures",
-            "Lateral slide and tilt/pan servo horns/endpoints must be bench-calibrated; no powered motion or load test has run",
+            "Lateral slide and tilt/pan servo horns/endpoints must be bench-calibrated; the supplied MG996R horn bolt pattern/spline coupling is not modelled beyond a nominal 24 x 3.5 mm disc envelope; no powered motion or load test has run",
             "Firmware/software still contain legacy wing/deploy/mobility state-machine semantics; PCA9685 ch9 deploy is reserved/unused in this stationary CAD revision (ch3/ch4 are intended for the two lateral slide SG90s, ch2 parallel feed) and requires firmware reconciliation before powered testing",
             "Camera FOV/vignette through the eye slit and cable routing through pan/tilt/slide joints need bench validation",
             "The rotary gel feeder (commit 586944f) is excluded from this OVIS-1 6 mm BB design; unrelated portal/stepper/tilt/gel work is untouched",
@@ -226,6 +237,7 @@ def summarize(res, stl_report, step_report):
             "Print masses are planning estimates (volume x material density x print factor), not slicer results.",
             "All clearance/sweep results are CAD boolean checks; tolerance fits rely on the printed fit coupon.",
             "World floor is Z=0 after BODY_Z_SHIFT=-60; shell spans world Z70-240, total height 240 mm.",
+            "Hidden-hub architecture: fixed tripod_hub (OD 86, world Z3-68) with removable flush hub_bottom_cap (world Z0-3) replaces base_tray/base_deck/pan_mount_left/right and the 200 g floor ballast plate; powered MG996R waist pan rotation is retained inside the hub.",
             "No mobile base, drive drum, hip servos, belly disc or mobility documentation is part of this revision.",
         ],
     }
@@ -256,15 +268,20 @@ def write_mass_report(res, summary):
              f"rear petal centred at `{g['rear_petal_angle_deg']}`° (matches the backside reference photo). "
              f"Foot centres radius `{g['tripod_foot_centres_radius_mm']}` mm (Ø`{g['tripod_foot_centres_circle_d_mm']}` mm). "
              f"Petal bbox `{g['petal_bbox_mm']}` mm; leg bbox `{g['leg_bbox_mm']}` mm.")
-    L.append(f"- Low stand: `base_tray` world Z `{g['base_tray_z_mm']}` mm (no tall drum) and compact `base_deck` "
-             f"world Z `{g['base_deck_z_mm']}` mm (Ø108 x 4 mm, provisional MG996R pan mount).")
+    L.append(f"- Hidden hub base: fixed `tripod_hub` Ø{g['hub_diameter_mm']} mm, world Z `{g['hub_z_world_mm']}` mm "
+             f"(body Z63-128) with removable flush `hub_bottom_cap` world Z `{g['hub_cap_z_world_mm']}` mm; "
+             f"cavity Ø{g['hub_cavity_diameter_mm']} mm. Top bearing ring carries the rotating `turntable` "
+             f"(world Z `{g['turntable_z_world_mm']}` mm); pan horn top world Z `{g['hub_pan_horn_top_world_z_mm']}` mm; "
+             f"overhead pan-ear clamp bars world Z `{g['pan_clamp_z_world_mm']}` mm. Hub pads sit at least "
+             f"`{g['hub_petal_min_radial_gap_mm']}` mm inside the petal inner screen, so there is no visible floor tray, "
+             f"deck or pan block (powered waist pan retained; verify MG996R nominal mount against purchased clone).")
     L.append(f"- Side shields: closed width `{g['shield_closed_width_mm']}` mm, open width `{g['shield_open_width_mm']}` mm "
              f"(lateral travel `{g['shield_travel_mm']}` mm per side); open pod centreline X±`{g['open_pod_centre_x_mm']}` mm. "
              f"T-rail X `{g['rail_x_mm']}` mm, shoe local X `{g['shoe_local_x_mm']}` mm; rail overlap closed "
              f"`{g['rail_overlap_closed_mm']}` mm / open `{g['rail_overlap_open_mm']}` mm.")
-    L.append(f"- Base steel ballast plate: Ø121 × 3.0 mm, CAD mass `{g['ballast_mass_steel_g']}` g, resting on the low "
-             f"floor tray (no mobile base drum). A captive steel trim ballast `{m['tilt_cradle_group']['trim_ballast_mass_used_g']}` g "
-             f"sits on the tilting cradle rear shelf to trim tilt balance.")
+    L.append(f"- No floor steel ballast plate, tray or exposed deck: the old ~200 g floor plate and split pan mounts are removed; "
+             f"the fixed hub + cap enclose the vertical pan MG996R and five wall-mounted electronics envelopes. A captive steel "
+             f"trim ballast `{m['tilt_cradle_group']['trim_ballast_mass_used_g']}` g remains on the tilting cradle rear shelf to trim tilt balance.")
     L.append("")
     L.append("## Printed parts (one STL per unique body; qty included in estimated mass)\n")
     L.append("| STL | Material | Qty | Volume (cm³) | Est. mass (g) | Sorted dims (mm) | Bed 220×220×250 | Watertight (STL) |")
@@ -273,15 +290,19 @@ def write_mass_report(res, summary):
         st = res.get("stl", {}).get(name, {})
         qty = p["qty"]
         if p.get("print_only"):
-            qty = f"{qty} (mirror/alt)"
+            qty = f"{qty} (print-only/optional; excluded)"
         L.append(f"| `{name}` | {p['material']} | {qty} | {p['volume_cm3']} | {p['estimated_mass_g']} | "
                  f"{p['dims_sorted_mm']} | {'yes' if p['fits_bed_220x220x250'] else 'NO'} | "
                  f"{'yes' if st.get('watertight') else 'see json'} |")
     L.append("")
-    L.append("Notes: `shield_left` and `pod_module_left` are alternate mirrored STLs (qty 0 = do not double-print); "
-             "the primary right STL rows carry the print quantities. `foot_pad_stationary_optional` is an optional "
-             "2 mm TPU pad for the three leg feet. `pan_mount_test_coupon` should be printed first for the provisional "
-             "MG996R ear/flange fit; do NOT final-print `base_deck` or `pan_mount_left/right` until the purchased servo is measured.\n")
+    L.append("Notes: left-hand mirrored bodies (`shield_left`, `pod_module_left`, `pod_feed_pusher_left`, "
+             "`pod_feed_crank_left`, `slide_crank_left`) are installed qty 1 distinct STLs, not optional alternates. "
+             "`pod_guard_cover` qty 2 prints the right STL twice (mirror one for the left). Print-only/optional bodies "
+             "`foot_pad_stationary_optional` (optional 2 mm TPU foot pads, qty 3 if used), `pan_mount_test_coupon` and "
+             "`fit_coupon` have qty 0 installed and are excluded from installed mass. MG996R geometry is the official "
+             "datasheet nominal envelope (4 x Ø4 holes at 50 x 10 mm, ear span 54, 2.6 thick, 26.8 underside, 5.7 spline); "
+             "print/fit `pan_mount_test_coupon` and caliper-measure the purchased servo before final-printing `tripod_hub`, "
+             "`hub_bottom_cap`, `tilt_yoke` or `cradle`.\n")
     L.append("## Robot mass and static balance (CAD estimate)\n")
     L.append("| Configuration | Printed total (g) | Reference/hardware (g) | Total (g) | COM XYZ (mm) | "
              "Support-triangle margin (mm) |")
@@ -293,10 +314,10 @@ def write_mass_report(res, summary):
     L.append(f"- Support triangle vertices (XY, foot centres): `{s['support_triangle_vertices_xy_mm']}` mm; "
              f"inradius `{s['support_triangle_inradius_mm']}` mm; COM radial offset `{s['com_radial_from_axis_mm']}` mm; "
              f"COM inside triangle: `{s['com_inside_support_triangle']}`.")
-    L.append("- Stationary mass includes the ~200 g base steel plate (actual CAD mass in geometry section), 6 servos "
+    L.append("- Stationary mass includes the fixed hidden hub + bottom cap, 6 servos "
              "(2× MG996R pan/tilt + 4× SG90 slide/feed), four 5 V brushed pod-motor envelopes, four flywheel envelopes, "
-             "bearing/shaft, camera/LED and electronics envelopes, and captive tilt trim ballast. It excludes external wall "
-             "adapters, USB charger, relay/fuse/E-stop packaging and any leash/cable external to the robot.")
+             "bearing/shaft, camera/LED and five wall-mounted electronics envelopes (inside the hub), and captive tilt trim ballast. "
+             "It excludes external wall adapters, USB charger, relay/fuse/E-stop packaging and any leash/cable external to the robot.")
     L.append("- Material split: " + ", ".join(f"{mat} {grams:.1f} g" for mat, grams in s["printed_mass_g_by_material"].items()) + ".\n")
     tc = m["tilt_cradle_group"]
     L.append("### Tilt cradle group (both pods+shields, feed/slide servos, motors/flywheels, camera/LED, trim ballast)\n")
@@ -329,11 +350,12 @@ def write_mass_report(res, summary):
     L.append("- BRep validity/single-solid/bed-fit for every printable STL; STL watertightness/winding/volume.")
     L.append("- Static part-part, reference-part and reference-reference clearances for closed and open slide poses.")
     L.append("- Tilt sweep poses -10°/+20° closed/open: tilting group vs fixed shell/yoke/turntable/refs and fixed parts vs tilting refs.")
-    L.append("- Pan sweep ±80° closed/open: rotating upper assembly vs fixed low stand/legs/petals/electronics.")
+    L.append("- Pan sweep ±80° closed/open: rotating shell/turntable/yoke/cradle group vs fixed hidden hub/cap/legs/petals/wall electronics.")
     L.append("- Lateral slide poses 0/13/26/39/52 mm: moving pod+shield group vs fixed cradle/shell/refs; slide cranks vs pods/shields/servos; pin-in-slot and rail-overlap math.")
     L.append("- Feed stroke poses 0/12/24 mm: per-pod pushers/cranks vs all parts/refs and each other.")
     L.append("- Twin-barrel planning check: 5.6 mm dry wheel gap vs 6.0 mm plastic BB, nip on tilt-axis height, clearance of both BB swept channels.")
-    L.append("- Closed shield bay coverage and open shield clearances; provisional pan-mount ear-slot screw-access checks (NOT measurement clearance).")
+    L.append("- Hidden hub check: hub/cap/turntable/shell/yoke contacts and overlaps; five wall-mounted electronics envelopes vs hub/cap/pan/turntable/shell/each other (0.25 mm z-clearances at PCA9685); radial leg roots (3 legs × 2× M3x10 into 5.0 mm blind pad pilots, 4.6 mm engagement, 0.4 mm tip clear, 0.7 mm back wall); hub hidden inside petal screen (≥26 mm radial gap); shell bottom lugs (4× M3x6 into turntable lobes, 3.0 mm engagement, 0.7 mm back wall) and tilt-yoke base (4× M3x6 pan-head in 2.0 mm counterbores into turntable platform pilots, 4.0 mm engagement, 0.8 mm tip clear, 0.7 mm back wall).")
+    L.append("- MG996R pan stack in the hidden hub: 4-hole 50×10 ear pattern, overhead integral clamp bars (no lower lands), 4× M3x8 + 0.5 mm washer from below into 5.4 mm blind pilots (4.9 mm engagement, 0.5 mm tip clear, 0.6 mm back wall), straight-up 30-step insertion sweep through the open hub bottom (cap removed, zero hub interference), hub/cap/turntable/shell clearances, 3× countersunk M3x8 cap screws flush at floor with 5.0 mm engagement into 6.5 mm boss pilots, and the 220° harness notch; tilt yoke/cradle (shared -X ear datum, 4× M3x10 + 0.5 mm washer into 8 mm blind pilots, driver access, horn notch/bore, tilt sweep); coupon consistency checks (all CAD, datasheet-nominal, NOT measured on the purchased servo).")
     L.append("- Mass/COM/support-triangle using actual tripod foot centres and tilt-axis cradle COM.\n")
     L.append("## Explicitly NOT verified by these CAD checks\n")
     for item in summary["not_verified"]:

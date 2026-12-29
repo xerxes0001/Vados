@@ -60,6 +60,23 @@ def shell_halves():
     cavity = _loft_profile(inner_zs, P.SHELL_WALL)
     shell = outer.cut(cavity)
 
+    # Bottom internal lugs for bolting the shell to the rotating turntable
+    # lobes (4x M3x6 vertical screws).  Each lug sits on a turntable lobe top
+    # at Z133.5 and reaches out into the shell wall; the finished shell is
+    # clipped to the outer loft below so no material protrudes outside.
+    for ang in P.SHELL_TURN_LUG_ANGLES_DEG:
+        lug = box(P.SHELL_TURN_LUG_R_IN, 60.0,
+                  -P.SHELL_TURN_LUG_HALF_W, P.SHELL_TURN_LUG_HALF_W,
+                  P.SHELL_TURN_LUG_Z0, P.SHELL_TURN_LUG_Z0 + P.SHELL_TURN_LUG_T)
+        lug = lug.rotate((0, 0, 0), (0, 0, 1), ang)
+        # M3 clearance hole at the turntable lobe screw radius.
+        a = math.radians(ang)
+        hx, hy = P.TURN_SHELL_SCREW_R * math.cos(a), P.TURN_SHELL_SCREW_R * math.sin(a)
+        lug = lug.cut(cyl(hx, hy, P.M3_CLEAR_D / 2.0,
+                          P.SHELL_TURN_LUG_Z0 - 0.5,
+                          P.SHELL_TURN_LUG_Z0 + P.SHELL_TURN_LUG_T + 0.5))
+        shell = shell.union(lug)
+
     # Internal horizontal ring ribs (3 mm tall, 4 mm inward from wall).
     for zc in (150.0, 195.0, 260.0):
         ro = P.shell_radii(zc, 1.5)   # 0.5 mm into the wall for a solid union
@@ -95,6 +112,9 @@ def shell_halves():
         # Remove the tiny isolated front-side sliver left between the enlarged
         # side bay and the service aperture (keeps each shell half one solid).
         shell = shell.cut(box(sx * 36.0, sx * 80.0, 44.0, 75.0, 148.0, 275.0))
+
+    # Trim the bottom turntable lugs flush with the outer shell surface.
+    shell = shell.intersect(outer)
 
     left = shell.intersect(box(-200.0, -0.2, -200.0, 200.0, 0.0, 400.0))
     right = shell.intersect(box(0.2, 200.0, -200.0, 200.0, 0.0, 400.0))
@@ -227,204 +247,183 @@ def place_wing(side: str, opened: bool = False):
 # ---------------------------------------------------------------------------
 
 
-@lru_cache(maxsize=1)
-def base_tray():
-    """Low stationary mounting tray at floor level (no walking/base drum).
-
-    Thin dark PETG disc (r61 x 3.5 mm) that carries the 200 g steel ballast
-    plate and electronics layer; the three shield-covered legs attach to the
-    deck above.  It replaces the old tall Ø130 base drum completely.
-    """
-    z0 = P.FLOOR_BODY_Z
-    z1 = z0 + 3.5
-    t = cyl(0, 0, P.BASE_TRAY_R, z0, z1)
-    # Lightening / cable holes + shallow relief so it does not read as a drum.
-    t = t.cut(cyl(0, 0, 8.0, z0 - 1.0, z1 + 1.0))
-    for ang in (90.0, 210.0, 330.0):
-        a = math.radians(ang)
-        cx, cy = 45.0 * math.cos(a), 45.0 * math.sin(a)
-        t = t.cut(cyl(cx, cy, 7.0, z0 - 1.0, z1 + 1.0))
-    # Clear the three feet (r~56..74) so the leg feet reach the floor.
-    for ang in P.PETAL_ANGLES_DEG.values():
-        notch = box(55.0, 70.0, -11.0, 11.0, z0 - 1.0, z1 + 1.0)
-        t = t.cut(notch.rotate((0, 0, 0), (0, 0, 1), ang))
-    return t
+def _cut_rounded_square_slot(part, cx, cy, z0, z1, width, fillet):
+    """Cut a rounded-square slot through part (Minkowski sum of a +/-pm
+    square and the M3 clearance disk)."""
+    slot = (cq.Workplane("XY").workplane(offset=z0).center(cx, cy)
+            .rect(width, width).extrude(z1 - z0))
+    if fillet > 0.0:
+        slot = slot.edges("|Z").fillet(fillet)
+    return part.cut(slot)
 
 
 @lru_cache(maxsize=1)
-def base_deck():
-    """Compact stationary pan/turntable deck (Ø108 x 4 mm) with no base drum.
+def tripod_hub():
+    """Hidden fixed tripod hub with the powered MG996R pan mount inside.
 
-    Body-frame Z116-120 (world Z56-60 after BODY_Z_SHIFT): Ø54 centre horn
-    opening, four r32 pan-mount pilots, and six leg-root pilots under the
-    flange.  The pan MG996R and split pan mounts hang beneath it; the
-    turntable sits on top.  The old Ø130 drum/plug/seat interface is gone.
+    Body-frame envelope: OD 86 mm (r43), wall Z63-128 (world Z3-68), closed
+    from below by the screw-on hub_bottom_cap at world Z0-3.  The hub
+    replaces the visible floor tray, base deck and split external pan mounts.
+    The vertical pan MG996R drops straight UP through the open hub bottom in
+    its final orientation; the case passes between the wall and pads and the
+    ears rise until their tops touch the undersides of two integral overhead
+    clamp bars at body Z109.9-115.9.  Four M3x8 pan-head screws with 0.5 mm
+    washers enter from below through the servo's open U-slot ears into blind
+    5.4 mm pilots in the clamp bars (4.9 mm engagement, 0.5 mm tip clear,
+    0.6 mm back wall), clamping each ear against the bar underside.  There
+    are no lower lands or slots to block insertion.  The 62.5 mm tall cavity
+    (Z63-125.5) also takes five vertical wall-mounted electronics envelopes
+    around the servo; the front clamp bar joins the wall through a central
+    radial rib at 90 deg between the 60/120 deg wall boards and the rear bar
+    spans wall to wall.  Three external radial pads at 30/150/270 deg carry
+    the tripod legs with 2 x M3x10 radial screws each; three internal bosses
+    at the same azimuths take the countersunk M3x8 cap screws.  A 2.5 mm top
+    ring (Z125.5-128) with an r15.6 centre opening is the bearing surface for
+    the rotating elliptical turntable; the boss (r14.5) and pan horn pass
+    through it.  Depends on the official MG996R datasheet nominal envelope:
+    caliper-measure the purchased clone and print pan_mount_test_coupon/
+    fit_coupon before final-printing this hub.
     """
-    r = P.BASE_DECK_R
-    deck = cyl(0, 0, r, P.SHELL_Z0 - 14.0, P.SHELL_Z0 - 10.0)  # 116..120
-    deck = deck.cut(cyl(0, 0, P.BASE_DECK_CENTER_HOLE_D / 2.0, 114.0, 121.0))
-    for ang in P.PAN_MOUNT_LID_PILOT_ANGLES_DEG:
-        a = math.radians(ang)
-        hx = P.PAN_MOUNT_LID_PILOT_R * math.cos(a)
-        hy = P.PAN_MOUNT_LID_PILOT_R * math.sin(a)
-        deck = deck.cut(cyl(hx, hy, P.M3_PILOT_D / 2.0, 115.0, 121.0))
-    # Three leg root stations with two M3 pilot holes each (local x=40,y=+/-7).
-    for name in ("front_right", "front_left", "rear"):
-        ang = P.LEG_ANGLES_DEG[name]
-        a = math.radians(ang)
-        ca, sa = math.cos(a), math.sin(a)
-        for ty in (-5.5, 5.5):
-            wx = 48.5 * ca - ty * sa
-            wy = 48.5 * sa + ty * ca
-            deck = deck.cut(cyl(wx, wy, P.M3_PILOT_D / 2.0, 115.0, 121.0))
-    return deck
+    hub = cyl(0, 0, P.HUB_R, P.HUB_Z0, P.HUB_Z1)
+    # Open-bottom cavity up to the 2.5 mm top ring.
+    hub = hub.cut(cyl(0, 0, P.HUB_R_IN, P.HUB_Z0 - 1.0, P.HUB_TOP_Z0))
+    # Centre opening for the rotating turntable boss + horn pocket.
+    hub = hub.cut(cyl(0, 0, P.HUB_TOP_HOLE_R, P.HUB_TOP_Z0 - 1.0, P.HUB_Z1 + 1.0))
 
-def _cut_cross_slot(part, cx, cy, z0, z1, arm, width):
-    """Cut a cross-slot (union of X and Y obround slots) through part."""
-    r = width / 2.0
-    # X-direction obround slot.
-    part = part.cut(box(cx - arm, cx + arm, cy - r, cy + r, z0, z1))
+    # Overhead ear clamp bars (union after the cavity cut so the interior
+    # ledges remain; clipped to the hub OD so nothing protrudes outside).
+    z0, z1 = P.PAN_CLAMP_Z0, P.PAN_CLAMP_Z1
+    clip = cyl(0, 0, P.HUB_R, z0 - 1.0, z1 + 1.0)
+    front_bar = box(-P.HUB_FRONT_CLAMP_HALF_X, P.HUB_FRONT_CLAMP_HALF_X,
+                    P.HUB_FRONT_CLAMP_Y0, P.HUB_FRONT_CLAMP_Y1, z0, z1)
+    front_rib = box(-P.HUB_FRONT_RIB_HALF_X, P.HUB_FRONT_RIB_HALF_X,
+                    P.HUB_FRONT_RIB_Y0, P.HUB_R + 2.0, z0, z1)
+    rear_bar = box(-P.HUB_REAR_CLAMP_HALF_X, P.HUB_REAR_CLAMP_HALF_X,
+                   P.HUB_REAR_CLAMP_Y0, P.HUB_REAR_CLAMP_Y1, z0, z1)
+    clamps = union_all([front_bar, front_rib, rear_bar]).intersect(clip)
+    # Clearance notch for the r12 pan horn rising past the front bar during
+    # straight-up insertion (final horn sits above the bar at Z120-123.5).
+    clamps = clamps.cut(cyl(0, 0, P.PAN_HORN_CLEAR_R, z0 - 0.1, z1 + 0.1))
+    hub = hub.union(clamps)
+
+    # Four blind M3 pilots for the pan ear screws, open at the clamp bar
+    # undersides (Z109.9) and stopping 5.4 mm up (Z115.3, 0.6 mm back wall).
     for sx in (-1.0, 1.0):
-        part = part.cut(cyl(cx + sx * arm, cy, r, z0, z1))
-    # Y-direction obround slot.
-    part = part.cut(box(cx - r, cx + r, cy - arm, cy + arm, z0, z1))
-    for sy in (-1.0, 1.0):
-        part = part.cut(cyl(cx, cy + sy * arm, r, z0, z1))
-    return part
+        hx = sx * P.MG996R_EAR_HOLE_SPACING_ACROSS / 2.0
+        for hy in (P.MG996R_EAR_HOLE_FRONT_FROM_SHAFT,
+                   P.MG996R_EAR_HOLE_REAR_FROM_SHAFT):
+            hub = hub.cut(cyl(hx, hy, P.M3_PILOT_D / 2.0,
+                              z0 - 1.0, z0 + P.PAN_CLAMP_PILOT_DEPTH))
 
-
-def _pan_mount_geometries():
-    """Return common provisional pan-mount layout values (right half)."""
-    cy = P.PAN_SERVO_CENTER_Y
-    case_half_l = P.MG996R_BODY[0] / 2.0
-    half_w = max(P.MG996R_BODY[1], P.MG996R_EAR_WIDTH) / 2.0
-    ear_half_span = P.MG996R_EAR_SPAN / 2.0
-    front_body_y = cy + case_half_l
-    rear_body_y = cy - case_half_l
-    front_tip_y = cy + ear_half_span
-    rear_tip_y = cy - ear_half_span
-    land_top = P.PAN_MOUNT_LAND_TOP_Z
-    land_z0 = P.PAN_MOUNT_LAND_Z0
-    # Right half only: mounting stations on +X from the lid pilot pattern.
-    lid_holes = []
-    for ang in P.PAN_MOUNT_LID_PILOT_ANGLES_DEG:
+    # Three internal cap-screw bosses merged into the wall at 30/150/270 deg.
+    for ang in P.CAP_SCREW_ANGLES_DEG:
         a = math.radians(ang)
-        x = P.PAN_MOUNT_LID_PILOT_R * math.cos(a)
-        y = P.PAN_MOUNT_LID_PILOT_R * math.sin(a)
-        if x > 0.0:
-            lid_holes.append((x, y))
-    lid_holes.sort(key=lambda xy: xy[1], reverse=True)
-    if len(lid_holes) != 2:
-        raise ValueError("pan mount expects two +X lid pilot holes")
-    return {
-        "cy": cy,
-        "half_w": half_w,
-        "front_body_y": front_body_y,
-        "rear_body_y": rear_body_y,
-        "front_tip_y": front_tip_y,
-        "rear_tip_y": rear_tip_y,
-        "land_top": land_top,
-        "land_z0": land_z0,
-        "lid_holes": lid_holes,
-        "slot_x": P.MG996R_EAR_HOLE_SPACING_ACROSS / 2.0,
-        "slot_y_front": P.MG996R_EAR_HOLE_FRONT_FROM_SHAFT,
-        "slot_y_rear": -P.MG996R_EAR_HOLE_REAR_FROM_SHAFT,
-    }
+        boss = cyl(P.CAP_SCREW_R * math.cos(a), P.CAP_SCREW_R * math.sin(a),
+                   P.HUB_BOSS_R, P.HUB_Z0, P.HUB_BOSS_Z1)
+        hub = hub.union(boss)
+
+    # Three external leg-mounting pads with flat radial faces at r45.
+    for ang in P.LEG_ANGLES_DEG.values():
+        pad = box(P.HUB_PAD_X0, P.HUB_PAD_X1, -P.HUB_PAD_HALF_Y, P.HUB_PAD_HALF_Y,
+                  P.HUB_PAD_Z0, P.HUB_PAD_Z1).rotate((0, 0, 0), (0, 0, 1), ang)
+        hub = hub.union(pad)
+
+    # Blind radial M3 pilots for the two leg-root screws per leg.
+    for ang in P.LEG_ANGLES_DEG.values():
+        for sy in (-1.0, 1.0):
+            pilot = cyl_x(P.LEG_ROOT_SCREW_Y * sy, P.LEG_ROOT_SCREW_Z,
+                          P.M3_PILOT_D / 2.0,
+                          P.HUB_PAD_X1 - P.HUB_LEG_PILOT_DEPTH,
+                          P.HUB_PAD_X1 + 1.0)
+            hub = hub.cut(pilot.rotate((0, 0, 0), (0, 0, 1), ang))
+
+    # Blind vertical M3 pilots for the three hub bottom-cap screws.
+    for ang in P.CAP_SCREW_ANGLES_DEG:
+        a = math.radians(ang)
+        hub = hub.cut(cyl(P.CAP_SCREW_R * math.cos(a), P.CAP_SCREW_R * math.sin(a),
+                          P.M3_PILOT_D / 2.0,
+                          P.HUB_Z0 - 1.0, P.HUB_Z0 + P.CAP_SCREW_PILOT_DEPTH))
+
+    # Harness exit slot through the wall bottom at 220 deg (above the matching
+    # cap rim notch): 8 mm wide x 3 mm high radial tunnel under the wall.
+    notch = box(P.CAP_CABLE_NOTCH_R0, P.HUB_R + 2.0,
+                -P.CAP_CABLE_NOTCH_HALF_W, P.CAP_CABLE_NOTCH_HALF_W,
+                P.HUB_Z0 - 0.01, P.HUB_CABLE_NOTCH_Z1)
+    hub = hub.cut(notch.rotate((0, 0, 0), (0, 0, 1), P.CAP_CABLE_NOTCH_ANGLE_DEG))
+    return hub
 
 
 @lru_cache(maxsize=1)
-def pan_mount_right():
-    """Right (+X) half of the split MG996R flange/ear pan mount (PETG).
+def hub_bottom_cap():
+    """Removable screw-on hub bottom cap (body Z60-63 = world Z0-3).
 
-    Land pads at Z104-108 support the right half of each servo ear at Z108
-    (provisional ear underside).  Each ear hole is represented by a cross-slot
-    (+/-1 mm in X and Y) of M3 clearance width for M3 screws + washers.
-    The half attaches to the base_deck underside by two vertical M3 screws
-    at r32 (heads below the tabs, access hole through the lower arm); the
-    upper tabs occupy Z112-116 and touch the lid underside at Z116.  This part
-    uses TYPICAL_UNMEASURED servo ear values and is NOT physically verified.
+    Closes the hub at floor level (same OD 86 mm) after the pan servo and
+    wall-mounted electronics are installed through the open hub bottom.
+    Three M3x8 countersunk screws at r38 (30/150/270 deg) enter from below
+    and sit flush with the floor face (6 mm x 90 deg countersink); they pass
+    through the 3 mm cap into blind 6.5 mm pilots in the hub bosses
+    (5.0 mm engagement, 1.5 mm tip clear).  A rim notch at 220 deg lets the
+    power/ESC harness exit under the hub beside the hub wall slot.
     """
-    g = _pan_mount_geometries()
-    split_half = 0.2  # 0.4 mm seam gap between left/right halves
-    land_x1 = g["half_w"] + 1.65  # 11.5 nominal, past ear edge
-    land_margin_y = 2.0
-    front_land_y0 = g["front_body_y"]
-    front_land_y1 = g["front_tip_y"] + land_margin_y
-    rear_land_y0 = g["rear_tip_y"] - land_margin_y
-    rear_land_y1 = g["rear_body_y"]
-    land_z0 = g["land_z0"]
-    land_top = g["land_top"]
-
-    front_land = box(
-        split_half, land_x1, front_land_y0, front_land_y1, land_z0, land_top
-    )
-    rear_land = box(
-        split_half, land_x1, rear_land_y0, rear_land_y1, land_z0, land_top
-    )
-    # Side beam outside the servo case/ear width (0.95 mm side clearance).
-    beam_x0 = g["half_w"] + 0.95
-    beam_x1 = land_x1 + 5.5
-    beam = box(
-        beam_x0, beam_x1, rear_land_y0, front_land_y1, land_z0, land_top
-    )
-    part = front_land.union(rear_land).union(beam)
-
-    # Two lid-attachment towers/arms and tabs, one per +X lid pilot hole.
-    for hx, hy in g["lid_holes"]:
-        tab = box(
-            hx - P.PAN_MOUNT_TAB_HALF_X, hx + P.PAN_MOUNT_TAB_HALF_X,
-            hy - P.PAN_MOUNT_TAB_HALF_Y, hy + P.PAN_MOUNT_TAB_HALF_Y,
-            P.PAN_MOUNT_TAB_Z0, P.PAN_MOUNT_TAB_Z1,
-        )
-        col_x0 = hx + 3.8
-        col_x1 = hx + 7.5
-        column = box(
-            col_x0, col_x1, hy - P.PAN_MOUNT_TAB_HALF_Y,
-            hy + P.PAN_MOUNT_TAB_HALF_Y, land_z0, P.PAN_MOUNT_TAB_Z1,
-        )
-        arm = box(
-            beam_x0, col_x1, hy - 6.0, hy + 6.0, land_z0, land_top
-        ).cut(cyl(hx, hy, 3.6, land_z0 - 1.0, land_top + 2.0))
-        part = part.union(tab).union(column).union(arm)
-
-    # Lid-attachment clearance holes through the upper tabs.
-    for hx, hy in g["lid_holes"]:
-        part = part.cut(cyl(
-            hx, hy, P.M3_CLEAR_D / 2.0,
-            P.PAN_MOUNT_TAB_Z0 - 1.0, P.PAN_MOUNT_TAB_Z1 + 1.0,
-        ))
-    # Two +X ear mounting cross-slots (+/-1 mm each way) with widened M3
-    # clearance; the mirrored half gets the -X pair.
-    for hy in (g["slot_y_front"], g["slot_y_rear"]):
-        part = _cut_cross_slot(
-            part, g["slot_x"], hy, land_z0 - 1.0, land_top + 1.0,
-            P.MG996R_EAR_SLOT_PM, P.PAN_MOUNT_SLOT_W,
-        )
-    return part
-
-
-@lru_cache(maxsize=1)
-def pan_mount_left():
-    """Left (-X) half of the split MG996R flange/ear pan mount; mirror of right."""
-    return pan_mount_right().mirror("YZ")
+    cap = cyl(0, 0, P.CAP_R, P.CAP_Z0, P.CAP_Z1)
+    csk = cq.Solid.makeCone(
+        P.CAP_SCREW_CSK_D / 2.0, P.M3_CLEAR_D / 2.0, P.CAP_SCREW_CSK_DEPTH,
+        cq.Vector(0.0, 0.0, P.CAP_Z0), cq.Vector(0.0, 0.0, 1.0))
+    for ang in P.CAP_SCREW_ANGLES_DEG:
+        a = math.radians(ang)
+        cx, cy = P.CAP_SCREW_R * math.cos(a), P.CAP_SCREW_R * math.sin(a)
+        cap = cap.cut(cyl(cx, cy, P.M3_CLEAR_D / 2.0, P.CAP_Z0 - 1.0, P.CAP_Z1 + 1.0))
+        cap = cap.cut(cq.Workplane("XY").add(csk.translate(cq.Vector(cx, cy, 0.0))))
+    notch = box(P.CAP_CABLE_NOTCH_R0, P.CAP_R + 2.0,
+                -P.CAP_CABLE_NOTCH_HALF_W, P.CAP_CABLE_NOTCH_HALF_W,
+                P.CAP_Z0 - 1.0, P.CAP_Z1 + 1.0)
+    cap = cap.cut(notch.rotate((0, 0, 0), (0, 0, 1), P.CAP_CABLE_NOTCH_ANGLE_DEG))
+    return cap
 
 
 @lru_cache(maxsize=1)
 def turntable():
-    """OD 100 turntable, envelope Z 120-130: 2 mm top plate + outer skirt + hub."""
-    skirt = cyl(0, 0, P.TURN_R, 120.0, 128.0).cut(cyl(0, 0, 42.0, 119.0, 129.0))
-    plate = cyl(0, 0, P.TURN_R, 128.0, 130.0)
-    hub = cyl(0, 0, 20.0, 120.0, 130.0)
-    t = skirt.union(plate).union(hub)
-    # Bottom horn pocket: clears the pan MG996R spline + 24 mm horn up into
-    # the hub while leaving a 6 mm thick top web and central screw.
-    t = t.cut(cyl(0, 0, 12.5, 119.0, 124.0))
-    t = t.cut(cyl(0, 0, 2.4, 119.0, 131.0))  # pan-horn screw clearance
-    # Four lightening / alignment holes in the outer skirt.
-    for i in range(4):
-        a = math.radians(45 + 90 * i)
-        x, y = 46.0 * math.cos(a), 46.0 * math.sin(a)
-        t = t.cut(cyl(x, y, 1.7, 119.0, 129.0))
+    """Low-profile rotating turntable (body Z119-133.5), hidden under shell.
+
+    Outer elliptical 2 mm rim (rx47.8 x ry43.8, Z128-130) follows the shell
+    bottom footprint and sits on the fixed hub top ring at Z128.  An inner
+    circular platform r40.5 rises to Z133.5 (5.5 mm thick) inside the open
+    shell bottom: it carries the 4x M3x6 tilt-yoke screws at r32 and, with
+    four radial lobes to r44.7, the 4x M3x6 shell screws at r42.7.  A central
+    boss r14.5 drops through the hub top opening to Z119 and carries the pan
+    horn pocket (r12.5, ceiling Z123.5) plus a planning Ø4.8 horn-screw hole.
+    The pan MG996R in the fixed hub drives this plate and the shell/cradle
+    group +/-80 deg about Z; horn bolt-pattern/spline coupling is unmeasured.
+    """
+    plate = (cq.Workplane("XY").workplane(offset=P.TURN_PLATE_Z0)
+             .ellipse(P.TURN_PLATE_RX, P.TURN_PLATE_RY)
+             .extrude(P.TURN_PLATE_Z1 - P.TURN_PLATE_Z0))
+    platform = cyl(0, 0, P.TURN_PLATFORM_R, P.TURN_PLATE_Z0, P.TURN_PLATFORM_TOP_Z)
+    boss = cyl(0, 0, P.TURN_BOSS_R, P.TURN_BOSS_Z0, P.TURN_PLATFORM_TOP_Z)
+    t = plate.union(platform).union(boss)
+    for ang in P.TURN_LOBE_ANGLES_DEG:
+        lobe = box(P.TURN_LOBE_R_IN, P.TURN_LOBE_R_OUT,
+                   -P.TURN_LOBE_HALF_W, P.TURN_LOBE_HALF_W,
+                   P.TURN_PLATE_Z0, P.TURN_PLATFORM_TOP_Z)
+        t = t.union(lobe.rotate((0, 0, 0), (0, 0, 1), ang))
+    # Horn pocket and central horn-screw clearance hole.
+    t = t.cut(cyl(0, 0, P.TURN_POCKET_R, P.TURN_BOSS_Z0 - 1.0, P.PAN_HORN_TOP_Z))
+    t = t.cut(cyl(0, 0, P.TURN_HORN_SCREW_HOLE_R,
+                  P.TURN_BOSS_Z0 - 1.0, P.TURN_PLATFORM_TOP_Z + 1.0))
+    # Blind M3 pilots for the 4x M3x6 tilt-yoke screws at r32.
+    for ang in P.TURN_YOKE_SCREW_ANGLES_DEG:
+        a = math.radians(ang)
+        t = t.cut(cyl(P.TURN_YOKE_SCREW_R * math.cos(a),
+                      P.TURN_YOKE_SCREW_R * math.sin(a), P.M3_PILOT_D / 2.0,
+                      P.TURN_PLATFORM_TOP_Z - P.TURN_YOKE_PILOT_DEPTH,
+                      P.TURN_PLATFORM_TOP_Z + 1.0))
+    # Blind M3 pilots for the 4x M3x6 shell-lug screws in the radial lobes.
+    for ang in P.SHELL_TURN_LUG_ANGLES_DEG:
+        a = math.radians(ang)
+        t = t.cut(cyl(P.TURN_SHELL_SCREW_R * math.cos(a),
+                      P.TURN_SHELL_SCREW_R * math.sin(a), P.M3_PILOT_D / 2.0,
+                      P.TURN_PLATFORM_TOP_Z - P.TURN_SHELL_PILOT_DEPTH,
+                      P.TURN_PLATFORM_TOP_Z + 1.0))
     return t
 
 
@@ -437,17 +436,18 @@ def turntable():
 def leg_stationary_local():
     """Black PETG tripod leg in local +X radial frame, floor at Z=FLOOR_BODY_Z.
 
-    Root bolts under the compact base_deck (Z106-116 body); a slim angled
-    beam runs down/out to a rounded foot at r~70, body frame Z60-69.  The
-    large white shield petal sits outboard of this leg (see petal_local()).
+    Root bolts radially to one of the three external pads on the hidden
+    tripod_hub (flat face r45, root r45-50.4, Z84-110); two M3x10 screws
+    enter radially from outside through the root into blind hub pilots.  A
+    slim angled beam runs down/out to a rounded foot at r~70, body frame
+    Z60-69.  The large white shield petal sits outboard of this leg.
     """
     zf = P.FLOOR_BODY_Z
-    # Under-deck root block with two vertical M3 clearance holes.
-    root = box(44.0, 53.0, -9.0, 9.0, 106.0, 116.0)
-    root = root.cut(cyl(48.5, -5.5, P.M3_CLEAR_D / 2.0, 105.0, 117.0))
-    root = root.cut(cyl(48.5, 5.5, P.M3_CLEAR_D / 2.0, 105.0, 117.0))
+    # Hub-mounted root block with two radial M3 clearance holes (screw axis X).
+    root = box(P.LEG_ROOT_X0, P.LEG_ROOT_X1, -P.LEG_ROOT_HALF_Y,
+               P.LEG_ROOT_HALF_Y, P.LEG_ROOT_Z0, P.LEG_ROOT_Z1)
     # Angled leg beam (local XZ plane), 12 mm wide in Y, 9 mm deep.
-    beam = beam_between((48.0, 108.0), (65.0, zf + 8.0), 12.0, 9.0)
+    beam = beam_between((50.5, 105.0), (65.0, zf + 8.0), 12.0, 9.0)
     # Rounded foot, bottom exactly on the floor plane.
     foot = rounded_slab(18.0, 14.0, zf, zf + 9.0, 5.0).translate((65.0, 0.0, 0.0))
     parts = [root, beam, foot]
@@ -459,6 +459,12 @@ def leg_stationary_local():
         parts.append(box(x0, x1, -P.PETAL_BRACKET_HALF_Y,
                          P.PETAL_BRACKET_HALF_Y, z0, z1))
     leg = union_all(parts)
+    # Root screw clearance bores are cut AFTER the union so the angled beam
+    # (which passes the outboard root region) cannot obstruct them.
+    for sy in (-1.0, 1.0):
+        leg = leg.cut(cyl_x(sy * P.LEG_ROOT_SCREW_Y, P.LEG_ROOT_SCREW_Z,
+                            P.M3_CLEAR_D / 2.0,
+                            P.LEG_ROOT_X0 - 1.0, P.LEG_ROOT_X1 + 1.0))
     for i, (_, z1) in enumerate(P.PETAL_BRACKET_Z):
         hole_x = P.PETAL_BOSS_HOLE_X[i]
         leg = leg.cut(cyl(hole_x, 0.0, P.M3_PILOT_D / 2.0,
@@ -532,7 +538,7 @@ def place_petal(name: str):
 
 def place_stationary_leg(name: str):
     ang = P.LEG_ANGLES_DEG[name]
-    # Root block radial centre at r48.5 (matches base_deck leg pilots).
+    # Root pad radial centre at r~47.7 (mates to tripod_hub pad at r45).
     leg = leg_stationary_local().rotate((0, 0, 0), (0, 0, 1), ang)
     return leg
 
@@ -553,38 +559,85 @@ def foot_pad():
 def tilt_yoke():
     """Fixed central tilt pedestal (does NOT tilt with the cradle).
 
-    Base disc on the turntable, twin pillars + saddle carrying the central
-    MG996R tilt servo (case X+/-18, Y+/-9.85, Z195.15..235.85 with the
-    MG996R_SHAFT_OFFSET vertical shift so its spline is on the tilt axis),
-    side rails at X+/-16..18.5 below the case, and a left arm to the 608ZZ
-    bearing boss (X-27..-20, OD28 / Ø22.15 pocket) whose stub shaft drives
-    the cradle left pivot plate.  The boss ends 0.5 mm inboard of the left
-    pod wall (X=-27.5) so the BB magazine/channel are never notched.
-    The central X+/-5 gap between pillars is retained from the validated
-    envelope; the stationary slide design has no central deploy fin.
+    Base disc on the turntable, twin notched pillars, left platform and right
+    central rib under the MG996R tilt case, a left arm to the 608ZZ bearing
+    boss whose stub shaft drives the cradle left pivot plate, and left-side
+    upper/lower ear clamp blocks for the servo's open U-slot ears.  Both
+    blocks sit on the -X side of the ear flange so all four M3 screws pull the
+    ear against the same datum side; the M3x10 screws pass through the ear
+    with one 0.5 mm washer and engage blind 8.0 mm pilots.  All MG996R
+    interfaces use the official datasheet nominal envelope; verify the
+    purchased clone and test coupon before final printing/running.
     """
     parts = []
     base = cyl(0, 0, P.YOKE_BASE_R, P.YOKE_BASE_Z0, P.YOKE_BASE_Z1)
-    for i in range(4):
-        a = math.radians(45 + 90 * i)
-        base = base.cut(cyl(32.0 * math.cos(a), 32.0 * math.sin(a), 1.7, 129.0, 135.0))
+    for ang in P.TURN_YOKE_SCREW_ANGLES_DEG:
+        a = math.radians(ang)
+        hx = P.TURN_YOKE_SCREW_R * math.cos(a)
+        hy = P.TURN_YOKE_SCREW_R * math.sin(a)
+        # Through clearance for 4x M3x6 into turntable blind pilots, with a
+        # 2 mm top counterbore so the pan-head screw is flush at Z137.5.
+        base = base.cut(cyl(hx, hy, P.M3_CLEAR_D / 2.0,
+                            P.YOKE_BASE_Z0 - 1.0, P.YOKE_BASE_Z1 + 1.0))
+        base = base.cut(cyl(hx, hy, P.YOKE_SCREW_CB_D / 2.0,
+                            P.YOKE_BASE_Z1 - P.YOKE_SCREW_CB_DEPTH,
+                            P.YOKE_BASE_Z1 + 1.0))
     parts.append(base)
-    saddle_z0 = P.TILT_SERVO_CASE_Z0 - 8.65   # 186.5: pillar top
+
+    saddle_z0 = P.TILT_YOKE_SADDLE_Z0  # 186.5
     for sx in (1.0, -1.0):
-        parts.append(box(sx * 5.0, sx * 16.0, -6.0, 10.0, 134.0, saddle_z0))          # pillar
-        parts.append(box(sx * 16.0, sx * 18.5, -6.0, 10.0, saddle_z0, P.TILT_SERVO_CASE_Z0))  # rail
-    parts.append(box(-16.0, 16.0, -6.0, 10.0, saddle_z0, P.TILT_SERVO_CASE_Z0))       # saddle
-    parts.append(box(P.TILT_BEARING_X0, -15.0, -6.0, -4.0, 158.0, 161.0))  # arm clear of cradle sweep
-    parts.append(box(P.TILT_BEARING_X0, -25.0, -6.0, 2.0, 158.0, 198.0))   # boss web
+        pillar = box(sx * P.TILT_YOKE_PILLAR_X_INNER, sx * P.TILT_YOKE_PILLAR_X_OUTER,
+                     -6.0, 10.0, P.YOKE_BASE_Z1, saddle_z0)
+        # Clearance notch on the forward lower pillar faces for the pod shoe
+        # inner tails through the tilt sweep (-10..+20 deg).
+        pillar = pillar.cut(box(sx * 4.5, sx * 16.5, 2.0, 10.5, 146.0, saddle_z0))
+        parts.append(pillar)
+
+    # Left support platform under the case, extended in Y to merge solidly
+    # with both left towers; ends 0.1 mm left of the lower/upper ear datum.
+    parts.append(box(P.TILT_YOKE_PLATFORM_X0, P.TILT_YOKE_PLATFORM_X1,
+                     -P.TILT_YOKE_PLATFORM_Y_HALF, P.TILT_YOKE_PLATFORM_Y_HALF,
+                     saddle_z0, P.TILT_YOKE_SADDLE_TOP_Z))
+    # Right central support rib (clear of lower ear and screw/driver paths).
+    parts.append(box(P.TILT_YOKE_RIGHT_RIB_X0, P.TILT_YOKE_RIGHT_RIB_X1,
+                     -P.TILT_YOKE_RIGHT_RIB_Y_HALF, P.TILT_YOKE_RIGHT_RIB_Y_HALF,
+                     saddle_z0 - 0.5, P.TILT_YOKE_SADDLE_TOP_Z))
+
+    # Two left-side towers (+/-Y) from the base disc up to the upper ear
+    # clamp block; they also merge through the platform at Z186.5-195.
+    for sy in (-1.0, 1.0):
+        y0, y1 = sorted((sy * P.TILT_YOKE_TOWER_Y0, sy * P.TILT_YOKE_TOWER_Y1))
+        parts.append(box(P.TILT_YOKE_TOWER_X0, P.TILT_YOKE_TOWER_X1, y0, y1,
+                         P.TILT_YOKE_TOWER_Z0, P.TILT_UPPER_BLOCK_Z1))
+    # Upper ear clamp block on the -X side of the upper ear.
+    parts.append(box(P.TILT_UPPER_BLOCK_X0, P.TILT_UPPER_BLOCK_X1,
+                     -P.TILT_UPPER_BLOCK_Y_HALF, P.TILT_UPPER_BLOCK_Y_HALF,
+                     P.TILT_UPPER_BLOCK_Z0, P.TILT_UPPER_BLOCK_Z1))
+
+    # Left 608ZZ bearing boss arm/web; boss X-27..-20 sits 0.5 mm inboard
+    # of the left pod inner face X-27.5, so the mirrored pod needs no notch.
+    parts.append(box(P.TILT_BEARING_X0, -15.0, -6.0, -4.0, 158.0, 161.0))
+    parts.append(box(P.TILT_BEARING_X0, -25.0, -6.0, 2.0, 158.0, 198.0))
     parts.append(cyl_x(0.0, P.TILT_AXIS_Z, P.TILT_BOSS_R,
-                       P.TILT_BEARING_X0, P.TILT_BEARING_X1))               # bearing boss
+                       P.TILT_BEARING_X0, P.TILT_BEARING_X1))
     y = union_all(parts)
     y = y.cut(cyl_x(0.0, P.TILT_AXIS_Z, P.B608_POCKET_D / 2.0,
                     P.TILT_BEARING_X0 - 1.0, P.TILT_BEARING_X1 + 1.0))
-    # Clearance notch on the forward lower pillar faces for the pod shoe
-    # inner tails through the tilt sweep (-10..+20 deg).
-    for sx in (1.0, -1.0):
-        y = y.cut(box(sx * 4.5, sx * 16.5, 2.0, 10.5, 146.0, saddle_z0))
+
+    # Blind M3 pilots for both tilt-servo ear screw pairs, drilled from the
+    # -X datum faces toward +X so the screws enter from the +X side.
+    for sy in (-1.0, 1.0):
+        yy = sy * P.TILT_EAR_HOLE_Y
+        y = y.cut(cyl_x(
+            yy, P.TILT_EAR_HOLE_Z_BOTTOM, P.M3_PILOT_D / 2.0,
+            P.TILT_LOWER_BLOCK_FACE_X - P.TILT_EAR_PILOT_DEPTH,
+            P.TILT_LOWER_BLOCK_FACE_X + 0.5,
+        ))
+        y = y.cut(cyl_x(
+            yy, P.TILT_EAR_HOLE_Z_TOP, P.M3_PILOT_D / 2.0,
+            P.TILT_UPPER_BLOCK_FACE_X - P.TILT_EAR_PILOT_DEPTH,
+            P.TILT_UPPER_BLOCK_FACE_X + 0.5,
+        ))
     return y
 
 
@@ -593,12 +646,16 @@ def cradle():
     """Tilting cradle with pivot plates, camera arms, ballast shelves and
     two fixed lateral slide rails (X=+/-18..66) for the pod+shield modules.
 
-    There is no central Y deploy carriage, deploy-servo bracket or shared
-    feed-servo mount.  Rails are T-section bars: stem Y17..25 Z163..166,
-    head Y14..28 Z166..169 (body frame); pod module shoes capture the rail
-    head and slide +/-52 mm outboard (11 mm overlap open).  Two SG90 slide
-    servos (one per side) mount on rear shelves at X=+/-60, Y=-16.5,
-    Z212-234.5 body frame.
+    Left pivot plate uses the 8 mm stub shaft/608ZZ bearing; right pivot
+    plate inner face X19.5 clears the shifted MG996R case by 0.5 mm and its
+    outer face X22.0 is the horn mounting face (spline clearance bore Ø7,
+    horn envelope starts X22.1; tighten horn bolt pattern to the supplied
+    horn after measuring it).  Two Ø6 access holes through the right plate
+    at the lower-ear screw axes let a driver reach the lower ear screws; the
+    Y=+5 upper-ear screw uses a Ø5.5 driver access hole through the widened
+    right camera strut.  A radial notch around the horn envelope clears the
+    right slide-servo shelf.  JSON/check gates still require physical MG996R
+    measurement and fit.
     """
     parts = []
     _deck_r = (cq.Workplane("XY")
@@ -607,47 +664,74 @@ def cradle():
                .close().extrude(2.5).translate((0.0, 0.0, 150.0)))
     parts.append(_deck_r)
     parts.append(_deck_r.mirror("YZ"))
-    parts.append(box(-27.0, 27.0, -47.0, -30.0, 150.0, 156.0))  # rear beam
+    # Rear beam, lower-rear corner chamfered 45 deg x 3 mm: at +20 deg tilt
+    # the beam bottom swings down toward the raised yoke base (top Z137.5);
+    # the chamfer keeps >= 0.77 mm clearance over the base disc.
+    parts.append(prism_yz([(-47.0, 153.0), (-47.0, 156.0), (-30.0, 156.0),
+                           (-30.0, 150.0), (-44.0, 150.0)], -27.0, 27.0))  # rear beam
     parts.append(box(-27.0, 27.0, 40.0, 48.0, 150.0, 156.0))    # front beam
     parts.append(box(-45.0, -10.0, -47.0, -38.0, 205.0, 208.0)) # ballast shelf L
     parts.append(box(3.0, 45.0, -47.0, -38.0, 205.0, 208.0))    # ballast shelf R
-    # Side buttresses stop below the lateral slide-yoke plate sweep
-    # (Z237-241) and feed SG90; the camera mount is carried by the strut/arm.
     tower_profile = [(-38.0, 150.0), (-34.0, 150.0), (-44.5, 170.0), (-44.5, 205.0),
                      (-38.0, 220.0), (-30.0, 220.0), (-30.0, 150.0)]
     for sx in (1.0, -1.0):
-        parts.append(box(sx * 19.0, sx * 22.5, -18.0, -12.0, 150.0, 232.0))  # rear upright
-        px0, px1 = ((P.TILT_PIVOT_LEFT_X0, P.TILT_PIVOT_LEFT_X1)
-                    if sx < 0 else (19.0, 22.5))
-        parts.append(box(px0, px1, -18.0, 18.0, 188.0, 232.0))  # pivot plate
+        if sx > 0:
+            parts.append(box(P.TILT_PIVOT_RIGHT_X0, P.TILT_PIVOT_RIGHT_X1,
+                             -18.0, -12.5, 150.0, P.TILT_PIVOT_Z1))  # rear upright R (horn clear)
+            parts.append(box(P.TILT_PIVOT_RIGHT_X0, P.TILT_PIVOT_RIGHT_X1,
+                             -P.TILT_PIVOT_Y_HALF, P.TILT_PIVOT_Y_HALF,
+                             P.TILT_PIVOT_RIGHT_Z0, P.TILT_PIVOT_Z1))  # pivot plate R
+            parts.append(box(P.TILT_PIVOT_RIGHT_X0, P.TILT_PIVOT_RIGHT_X1,
+                             0.5, P.TILT_CAM_STRUT_RIGHT_Y1, 231.5, 266.0))   # camera strut R (widened for access hole)
+            parts.append(box(P.TILT_PIVOT_RIGHT_X0, 45.0, 0.5, 8.0, 261.0, 263.5))  # camera arm R
+            shelf_x0 = P.TILT_PIVOT_RIGHT_X0
+        else:
+            parts.append(box(sx * 19.0, sx * 22.5, -18.0, -12.0, 150.0, 232.0))  # rear upright L
+            parts.append(box(P.TILT_PIVOT_LEFT_X0, P.TILT_PIVOT_LEFT_X1,
+                             -P.TILT_PIVOT_Y_HALF, P.TILT_PIVOT_Y_HALF,
+                             P.TILT_PIVOT_LEFT_Z0, P.TILT_PIVOT_Z1))  # pivot plate L
+            parts.append(box(sx * 19.0, sx * 22.0, 0.5, 8.0, 231.5, 266.0))   # camera strut L
+            parts.append(box(sx * 19.0, sx * 45.0, 0.5, 8.0, 261.0, 263.5))   # camera arm L
+            shelf_x0 = 19.0
         parts.append(prism_yz(tower_profile, min(sx * 40.0, sx * 45.0), max(sx * 40.0, sx * 45.0)))
-        # Camera-mount support: keep the top arm inboard of the per-pod
-        # feed riser sweep (X>45.5) and above the feed SG90 case (Z>260.5).
-        parts.append(box(sx * 19.0, sx * 22.0, 0.5, 8.0, 232.0, 266.0))   # camera strut
-        parts.append(box(sx * 19.0, sx * 45.0, 0.5, 8.0, 261.0, 263.5))   # camera arm (feed-crank clearance)
-        # Fixed lateral T-rail (X 18..66), tucked behind the closed shield
-        # (shield inner surface clear of rail head at high Z).  Stem Z165-169,
-        # head Z169-173.5, Y14-28; open shoe overlap 11 mm.
+        # Fixed lateral T-rail (X 18..66), tucked behind the closed shield.
         parts.append(box(sx * 22.0, sx * 27.0, 17.0, 25.0, 152.5, 163.0))  # rail post in
         parts.append(box(sx * 40.0, sx * 45.0, 17.0, 25.0, 152.5, 163.0))  # rail post out
         parts.append(box(sx * 18.0, sx * 66.0, 17.0, 25.0, 163.0, 166.0))  # stem
         parts.append(box(sx * 18.0, sx * 66.0, 14.0, 28.0, 166.0, 169.0))  # head
-        # Slide servo mounting shelf: ties into the rear upright (Y-18..-12),
-        # stops inboard of the closed shield inner face (X~77.1 at Y=-18) and
-        # clears the moving gate guide tunnel (Z205..206.2) by 4.6 mm.
-        parts.append(box(sx * 19.0, sx * 76.4, -18.0, -8.5, 210.8, 212.0))
+        # Slide servo mounting shelf: ties into plate/rear upright; right
+        # start X19.5 leaves 0.5 mm to the servo case face X19.0.
+        parts.append(box(sx * shelf_x0, sx * 76.4, -18.0, -8.5, 210.8, 212.0))
     parts.append(box(-8.0, 8.0, -47.0, -38.0, 205.0, 208.0))      # ballast shelf bridge
-    parts.append(cyl_x(0.0, P.TILT_AXIS_Z, 4.5, 22.5, 25.0))       # tilt horn boss
     body = union_all(parts)
-    body = body.cut(cyl_x(0.0, P.TILT_AXIS_Z, 3.4, 18.0, 24.0))
-    body = body.cut(cyl_x(0.0, P.TILT_AXIS_Z, 4.3, P.TILT_PIVOT_LEFT_X0 - 0.2,
-                          P.TILT_PIVOT_LEFT_X1 + 0.2))
-    # Rotational clearance around the fixed left 608ZZ boss (0.3 mm axial
-    # gap); stops inboard of the left pivot plate so the stub shaft drives it.
+    # Right pivot spline clearance bore (through the 2.5 mm plate) and horn
+    # mounting face at X22.0 (the supplied horn starts X22.1 in refs).
+    body = body.cut(cyl_x(0.0, P.TILT_AXIS_Z, P.TILT_PIVOT_BORE_D / 2.0,
+                          P.TILT_PIVOT_RIGHT_X0 - 0.5, P.TILT_PIVOT_RIGHT_X1 + 0.5))
+    # Lower-ear screw driver access through right pivot plate.
+    for sy in (-1.0, 1.0):
+        body = body.cut(cyl_x(
+            sy * P.TILT_EAR_HOLE_Y, P.TILT_EAR_HOLE_Z_BOTTOM,
+            P.TILT_ACCESS_HOLE_D / 2.0,
+            P.TILT_PIVOT_RIGHT_X0 - 0.5, P.TILT_PIVOT_RIGHT_X1 + 0.5,
+        ))
+    # Radial clearance notch around the 24 mm horn envelope, cutting only the
+    # outboard shelf segment beyond the pivot-plate outer face.
+    body = body.cut(cyl_x(0.0, P.TILT_AXIS_Z,
+                          P.TILT_HORN_R + P.TILT_HORN_CLEARANCE,
+                          P.TILT_PIVOT_RIGHT_X1 + 0.05, P.TILT_HORN_X1 + 0.5))
+    # Driver-bit access through the right camera strut for the Y=+5 upper
+    # ear screw (the Y=-5 screw line misses the strut).
+    body = body.cut(cyl_x(P.TILT_EAR_HOLE_Y, P.TILT_EAR_HOLE_Z_TOP,
+                          P.TILT_UPPER_ACCESS_HOLE_D / 2.0,
+                          P.TILT_PIVOT_RIGHT_X0 - 0.5, P.TILT_PIVOT_RIGHT_X1 + 0.5))
+    # Left pivot stub-shaft hole.
+    body = body.cut(cyl_x(0.0, P.TILT_AXIS_Z, 4.3,
+                          P.TILT_PIVOT_LEFT_X0 - 0.2, P.TILT_PIVOT_LEFT_X1 + 0.2))
+    # Rotational clearance around fixed left 608ZZ boss (0.4 mm axial gap).
     body = body.cut(cyl_x(0.0, P.TILT_AXIS_Z, P.TILT_BOSS_R + 1.2,
                           P.TILT_BEARING_X0 - 0.5, P.TILT_PIVOT_LEFT_X0 + 0.1))
-    # Provisional TYPICAL_UNMEASURED SG90 ear holes: rotated case has its
-    # long axis along X (X48.6..71.4), ears extend along X at Y=-16.5.
+    # Provisional TYPICAL_UNMEASURED SG90 ear holes (rotated case long axis X).
     for sx in (1.0, -1.0):
         for hx in (P.SHIELD_YOKE_SERVO_X - 14.5, P.SHIELD_YOKE_SERVO_X + 14.5):
             body = body.cut(cyl(sx * hx, P.SHIELD_YOKE_SERVO_Y,
@@ -817,8 +901,8 @@ def pod_module_right():
 
 @lru_cache(maxsize=1)
 def pod_module_left():
-    # Pure YZ mirror: the 608ZZ boss now sits inboard of the pod wall
-    # (X-28..-21 vs pod inner face X-28.5), so no magazine/channel notch.
+    # Pure YZ mirror: the tilt 608ZZ boss sits inboard of the pod wall
+    # (X-27..-20 vs pod inner face X-27.5), so no magazine/channel notch.
     return pod_module_right().mirror("YZ")
 
 
@@ -827,7 +911,7 @@ def pod_feed_pusher_right():
     """Per-pod BB pusher + sliding magazine gate at feed REST.
 
     Push pose = translate +Y by P.BB_FEED_STROKE (24 mm).  The top plate
-    (Z260.8-263.8, above the feed SG90 case) has an X-elongated slot so the
+    (Z268.0-271.0, above the feed SG90 case) has an X-elongated slot so the
     rotating SG90 crank pin drives the pusher along Y while sliding in X.
     An integral gate blade (Z206.4..207.5, below the upper flywheel minimum
     Z207.8) has a 6.2 mm hole aligned with the magazine bore at REST; after
@@ -978,22 +1062,23 @@ def camera_mount():
 
 @lru_cache(maxsize=1)
 def pan_mount_test_coupon():
-    """Small flat test print to check the provisional MG996R flange pattern.
+    """Small flat test print for the MG996R flange/ear datasheet pattern.
 
-    Plate fits under the real servo ears and has a case clearance opening plus
-    the same four +/-1 mm cross-slots (M3 clearance width) used on the split
-    pan mounts.  Print this small coupon first to check the purchased servo's
-    ear/flange pattern against the real part before printing the full pan
-    mounts or final base_deck.  It does NOT verify ear thickness, ear
-    underside height or final hole size/vertical fit; measure those with
-    calipers first and update params.py.
+    Plate fits under the purchased servo ears and has a case pass-through
+    opening plus four rounded-square +/-1 mm slots (M3 clearance width) on
+    the same 50 x 10 mm ear-hole pattern targeted by the tripod_hub overhead
+    clamp-bar blind pilots.  Print this coupon first to check the purchased
+    servo's ear/flange pattern and case footprint before printing tripod_hub
+    or other MG996R-interface parts.  It does NOT verify ear thickness, ear
+    underside height, spline or horn fit; measure those with calipers first
+    and update params.py.
     """
     t = P.PAN_MOUNT_TEST_COUPON_T
     margin = P.PAN_MOUNT_TEST_COUPON_MARGIN
     clear = P.PAN_MOUNT_TEST_COUPON_CASE_CLEAR
     cy = P.PAN_SERVO_CENTER_Y
-    half_w = max(P.MG996R_BODY[1], P.MG996R_EAR_WIDTH) / 2.0
-    half_l = P.MG996R_BODY[0] / 2.0
+    half_w = max(P.MG996R_CASE_W, P.MG996R_EAR_WIDTH) / 2.0
+    half_l = P.MG996R_CASE_L / 2.0
     ear_half_span = P.MG996R_EAR_SPAN / 2.0
 
     x0, x1 = -(half_w + margin), half_w + margin
@@ -1002,22 +1087,22 @@ def pan_mount_test_coupon():
     coupon = box(x0, x1, y0, y1, 0.0, t)
     if min(x1 - x0, y1 - y0) > 4.0:
         coupon = coupon.edges("|Z").fillet(1.5)
-    # Case pass-through opening (body footprint plus 0.3 mm radial clearance).
+    # Case pass-through opening (body footprint plus 0.3 mm clearance).
     coupon = coupon.cut(box(
         -(half_w + clear), half_w + clear,
         cy - (half_l + clear), cy + (half_l + clear),
         -1.0, t + 1.0,
     ))
-    # Four provisional ear-hole cross-slots (+/-1 mm each way).
+    # Four ear-hole rounded-square slots (+/-1 mm each way) matching mounts.
     for sx in (-1.0, 1.0):
         hx = sx * P.MG996R_EAR_HOLE_SPACING_ACROSS / 2.0
         for hy in (
             P.MG996R_EAR_HOLE_FRONT_FROM_SHAFT,
-            -P.MG996R_EAR_HOLE_REAR_FROM_SHAFT,
+            P.MG996R_EAR_HOLE_REAR_FROM_SHAFT,
         ):
-            coupon = _cut_cross_slot(
+            coupon = _cut_rounded_square_slot(
                 coupon, hx, hy, -1.0, t + 1.0,
-                P.MG996R_EAR_SLOT_PM, P.PAN_MOUNT_SLOT_W,
+                P.PAN_MOUNT_SLOT_W, P.PAN_MOUNT_SLOT_FILLET,
             )
     return coupon
 
@@ -1035,8 +1120,15 @@ def fit_coupon():
     c = c.cut(cyl(8.0, 24.0, P.M3_PILOT_D / 2.0, -0.2, 8.2))
     c = c.cut(cyl(22.0, 24.0, P.SHAFT_HOLE_D / 2.0, -0.2, 8.2))
     c = c.cut(cyl(34.0, 24.0, P.M2_CLEAR_D / 2.0, -0.2, 8.2))
-    # MG996R body pass-through gauge 41.2 x 20.2 mm.
-    c = c.cut(box(-20.6, 20.6, -10.1, 10.1, -0.2, 8.2).translate((-18.0, -14.0, 0.0)))
-    # SG90 body pass-through gauge 23.0 x 12.4 mm.
-    c = c.cut(box(-11.5, 11.5, -6.2, 6.2, -0.2, 8.2).translate((26.0, -14.0, 0.0)))
+    # MG996R case pass-through gauge derived from params (nominal case +
+    # symmetric clearance); ears/spline/horn are checked by pan_mount_test_coupon.
+    mg_l = P.MG996R_CASE_L + 2.0 * P.FIT_COUPON_MG996R_CLEAR
+    mg_w = P.MG996R_CASE_W + 2.0 * P.FIT_COUPON_MG996R_CLEAR
+    c = c.cut(box(-mg_l / 2.0, mg_l / 2.0, -mg_w / 2.0, mg_w / 2.0,
+                  -0.2, 8.2).translate((-18.0, -14.0, 0.0)))
+    # SG90 case pass-through gauge derived from params.
+    sg_l = P.SG90_BODY[0] + 2.0 * P.FIT_COUPON_SG90_CLEAR
+    sg_w = P.SG90_BODY[1] + 2.0 * P.FIT_COUPON_SG90_CLEAR
+    c = c.cut(box(-sg_l / 2.0, sg_l / 2.0, -sg_w / 2.0, sg_w / 2.0,
+                  -0.2, 8.2).translate((26.0, -14.0, 0.0)))
     return c

@@ -21,9 +21,9 @@ The supplied reference is the **backside** of a low white robot:
 |---|---|
 | Low white ovoid body | White PLA+ shell halves, nominal 150 × 140 × 170 mm, world Z70–240; finished bbox ~131.8 × 129.7 × 170 mm with side bays/service aperture |
 | Backside smooth silhouette | Rear shell seam; no front apron or tall base; rear petal centred at 270° |
-| Three black legs | Black PETG `leg_stationary` qty 3 at 30°/150°/270°, root under deck/beam to rounded feet on r65 mm circle |
+| Three black legs | Black PETG `leg_stationary` qty 3 at 30°/150°/270°, 5.4 mm roots bolted radially to the hidden hub pads (2× M3×10 each) to rounded feet on an r65 mm circle |
 | Three white leg petals | White PLA+ `petal` qty 3, same angles, lofted annular-sector shells world Z1–87, covering upper leg roots |
-| No old mobile base | `base_tray` r61 × 3.5 mm floor tray + compact Ø108 × 4 mm `base_deck` at Z56–60 carry a 200.6 g ballast plate and low pan servo stack; no drum/plug/seat |
+| No old mobile base / hidden base | No tray, deck, pan block, drum, plug or floor ballast plate. A compact fixed `tripod_hub` (Ø86 mm, world Z3–68) + flush `hub_bottom_cap` (world Z0–3) enclose the vertical pan MG996R and wall-mounted electronics; the hub sits 26.25–34.4 mm inside the petal screen and is hidden behind the three petals |
 | Side pod covers / shields | Two white lateral shield panels world Z88–214 that cover the side pod bays and **translate fully outboard 52 mm on T-rails** with their barrel pods; no hinges |
 | Ease of visual match | Reference is the backside; `docs/gallery/reference_rear.png` renders the closed rear view from CAD, and `hero.png` shows the open lateral shields/pods |
 

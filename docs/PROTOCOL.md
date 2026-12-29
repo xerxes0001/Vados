@@ -1,6 +1,6 @@
 # OVIS-1 host wire protocol (legacy source — read the gate)
 
-> **IMPORTANT GATE:** The pre-existing uncommitted host protocol/controller/
+> **IMPORTANT GATE:** The legacy pre-existing host protocol/controller/
 > firmware sources are **legacy and not reconciled** with the stationary CAD
 > revision. They still expose `walk` requests, old wing/deploy state names,
 > `deploy_out`/`deploy_settled` telemetry and ch9 deploy behavior. The
@@ -94,11 +94,11 @@ fields `walk_state`, `walk_kind`, `walk_step_count`, `walk_disc_down`,
 2. Reinterpret `flaps` (or rename if changing protocol) as left/right slide
    shields open/closed on ch3/ch4; remove ch9 `deploy_*` states/pulses and
    `deploy_out`/`deploy_settled` telemetry; preserve unrelated gel/twin-layout
-   work and pre-existing gel firmware edits.
+   work and the pre-existing gel firmware path.
 3. Preserve 350/250/150 ms launch timing and 1500/1050 µs feed pulse unless
    bench tests force a documented change; keep E-stop/ARM/heartbeat/FIRE
    safety behavior. Bench-calibrate slide endpoints before enabling powered
    slide motion; never route a servo to ch9.
-4. Do not treat host Python simulation (`docs/SIMULATION.md` /
-   `docs/simulation_report.json` legacy output) as hardware proof or current
+4. Do not treat host Python simulation (`docs/SIMULATION.md`; the stale
+   `docs/simulation_report.json` was removed) as hardware proof or current
    stationary CAD verification. No physical test has been run.

@@ -78,14 +78,14 @@ def placed_stationary_parts(opened: bool = False, tilt_deg: float = 0.0,
     fixed.append(Part("shell_right", right, "PLA+", "shell", COLORS["white"], P.PRINT_MASS_FACTOR_SHELL))
     fixed.append(Part("turntable", S.turntable(), "PETG", "structure", COLORS["dark"], P.PRINT_MASS_FACTOR_BRACKET))
     fixed.append(Part("tilt_yoke", S.tilt_yoke(), "PETG", "structure", COLORS["dark"], P.PRINT_MASS_FACTOR_BRACKET))
-    fixed.append(Part("base_tray", S.base_tray(), "PETG", "structure", COLORS["petg"], P.PRINT_MASS_FACTOR_BRACKET,
-                      note="low stationary tray at floor; replaces the removed base drum"))
-    fixed.append(Part("base_deck", S.base_deck(), "PETG", "structure", COLORS["petg"], P.PRINT_MASS_FACTOR_BRACKET,
-                      note="PROVISIONAL compact pan deck (HOLD until real MG996R measured)"))
-    fixed.append(Part("pan_mount_left", S.pan_mount_left(), "PETG", "structure", COLORS["accent"], P.PRINT_MASS_FACTOR_BRACKET,
-                      note="PROVISIONAL MG996R ear mount left; do not final-print before measurement"))
-    fixed.append(Part("pan_mount_right", S.pan_mount_right(), "PETG", "structure", COLORS["accent"], P.PRINT_MASS_FACTOR_BRACKET,
-                      note="PROVISIONAL MG996R ear mount right; do not final-print before measurement"))
+    fixed.append(Part("tripod_hub", S.tripod_hub(), "PETG", "structure", COLORS["petg"], P.PRINT_MASS_FACTOR_BRACKET,
+                      note="compact hidden tripod hub (OD 86, body Z63-128 / world Z3-68); encloses pan MG996R and "
+                           "wall-mounted electronics, overhead ear clamp bars, leg pads and turntable bearing ring; "
+                           "HOLD final print until purchased MG996R is measured and coupon fitted"))
+    fixed.append(Part("hub_bottom_cap", S.hub_bottom_cap(), "PETG", "structure", COLORS["accent"],
+                      P.PRINT_MASS_FACTOR_BRACKET,
+                      note="removable screw-on hub bottom cap (body Z60-63 / world Z0-3); flush 3 x M3x8 countersunk "
+                           "screws, 220 deg harness notch; HOLD final print with tripod_hub until MG996R/electronics fit checked"))
     for name in ("front_right", "front_left", "rear"):
         fixed.append(Part(f"leg_stationary_{name}", S.place_stationary_leg(name), "PETG", "leg",
                           COLORS["leg"], P.PRINT_MASS_FACTOR_BRACKET,
@@ -158,17 +158,17 @@ def all_printable_parts():
     out["cradle"] = Part("cradle", S.cradle(), "PETG", "structure", COLORS["dark"], P.PRINT_MASS_FACTOR_BRACKET,
                          note="tilting cradle incl. fixed lateral T-rails and slide-servo shelves")
     out["camera_mount"] = Part("camera_mount", S.camera_mount(), "PLA+", "structure", COLORS["white"], P.PRINT_MASS_FACTOR_SHELL)
-    out["base_tray"] = Part("base_tray", S.base_tray(), "PETG", "structure", COLORS["petg"], P.PRINT_MASS_FACTOR_BRACKET,
-                            note="low floor tray; no walking base drum")
-    out["base_deck"] = Part("base_deck", S.base_deck(), "PETG", "structure", COLORS["petg"], P.PRINT_MASS_FACTOR_BRACKET,
-                            note="HOLD/PROVISIONAL compact pan deck; do not print final until real MG996R ears measured")
-    out["pan_mount_left"] = Part("pan_mount_left", S.pan_mount_left(), "PETG", "structure", COLORS["accent"], P.PRINT_MASS_FACTOR_BRACKET,
-                                 note="PROVISIONAL MG996R ear mount left; NOT verified")
-    out["pan_mount_right"] = Part("pan_mount_right", S.pan_mount_right(), "PETG", "structure", COLORS["accent"], P.PRINT_MASS_FACTOR_BRACKET,
-                                  note="PROVISIONAL MG996R ear mount right; NOT verified")
+    out["tripod_hub"] = Part("tripod_hub", S.tripod_hub(), "PETG", "structure", COLORS["petg"], P.PRINT_MASS_FACTOR_BRACKET,
+                             note="compact hidden tripod hub enclosing the pan MG996R + wall electronics, overhead ear "
+                                  "clamp bars, leg pads and turntable bearing ring; HOLD final print until the purchased "
+                                  "servo is caliper-measured and pan_mount_test_coupon is fitted")
+    out["hub_bottom_cap"] = Part("hub_bottom_cap", S.hub_bottom_cap(), "PETG", "structure", COLORS["accent"],
+                                 P.PRINT_MASS_FACTOR_BRACKET,
+                                 note="removable screw-on hidden-hub bottom cap, flush countersunk screws + harness notch; "
+                                      "HOLD final print with tripod_hub")
     out["pan_mount_test_coupon"] = Part("pan_mount_test_coupon", S.pan_mount_test_coupon(), "PETG", "accessory",
                                         COLORS["accent"], P.PRINT_MASS_FACTOR_BRACKET, qty=0, print_only=True,
-                                        note="provisional ear/flange test coupon; print first, not part of installed mass")
+                                        note="MG996R ear/flange test coupon; print and fit before tripod_hub, excluded from installed mass")
     out["leg_stationary"] = Part("leg_stationary", S.leg_stationary_local(), "PETG", "leg", COLORS["leg"],
                                  P.PRINT_MASS_FACTOR_BRACKET, qty=3)
     out["petal"] = Part("petal", S.petal_local(), "PLA+", "petal", COLORS["white"],

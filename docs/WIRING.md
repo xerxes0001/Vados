@@ -28,6 +28,13 @@ schematic
   MG996R, ch2 parallel feed SG90 pair, ch3 left slide SG90, ch4 right slide
   SG90. **ch5–8 have no actuators** in this stationary design; **ch9 deploy is
   reserved/unused — do not populate or wire a servo to ch9**.
+- **Electronics bay:** the PCA9685, ESP32-S3 CAM board, dual motor driver,
+  buck 5V/3V3 and 74AHCT125 are wall-mounted envelopes inside the fixed
+  `tripod_hub` around the vertical pan servo (CAD clearance 0.25 mm to cap
+  top/top ring, 0 obstacles). Board retention (VHB/ties/printed brackets),
+  insulation and strain relief are **unmodelled bench items**; the main
+  harness exits through the **220° notch** in the hub wall bottom and
+  `hub_bottom_cap` rim.
 - Intended launch/feed timing (planning, unverified): spin-up **350 ms** →
   feed pulse **250 ms** (ch2 rest 1500 µs → push 1050 µs) → coast/retract
   **150 ms** → idle. See §4 for the firmware gate.
@@ -76,7 +83,7 @@ margins are **UNVERIFIED planning assumptions**.
 
 ## 4. Firmware/software gate and intended interlock (currently OPEN)
 
-The pre-existing uncommitted firmware/software are **legacy and not reconciled
+The legacy pre-existing firmware/software are **legacy and not reconciled
 with this stationary CAD**. They still contain old wing-hinge/deploy and
 mobility states and still attempt ch9 deploy pulses. **Do not power servos or
 motors from legacy firmware until it is reconciled** to the channel map above:
@@ -109,6 +116,14 @@ current-limited supplies.
   leads and slide-crank clearance. No harness or connector may snag on the
   T-rails, Scotch yokes, feed cranks or moving feed SG90 cases. Pod wiring must
   allow 52 mm per-side travel.
+- Inside the hub, check that no wire or connector enters the pan servo's
+  rotation envelope, the overhead ear clamp bars, the pan washers/E-clips or
+  the turntable boss sweep, and that the cap (3× countersunk M3×8) clamps the
+  harness at the 220° notch without cutting insulation. Do not coil stiff
+  servo/motor leads against the wall-mounted boards.
+- **No floor tray, deck, pan mounts or ballast plate wiring** exists in this
+  revision; the five boards live in the hub and the only base fasteners are
+  the 3 cap screws plus 3×2 leg screws.
 - **No mobile base / no worn leash / no ch9 deploy actuator** is part of this
   build. All wiring, current, thermal, fuse, driver, servo, feed, launch and
   slide behavior remains **unbuilt and unbench-tested**; see

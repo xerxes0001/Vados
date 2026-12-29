@@ -34,10 +34,19 @@ Before any spin-up/feed/launch test:
 
 ## 3. Power and hardware safety gates
 
-- **Do not final-print `base_deck`, `pan_mount_left` or `pan_mount_right`**
-  until the purchased MG996R is measured and CAD is re-run. They use
-  provisional typical unmeasured ear dimensions. Print and test
-  `pan_mount_test_coupon` first.
+- **Do not final-print MG996R-interface parts yet** (`tripod_hub`,
+  `hub_bottom_cap`, `tilt_yoke`, `cradle` or any horn/spline/ear-fit part).
+  Their geometry is the TowerPro **official-datasheet nominal** MG996R
+  envelope (case 40.9 × 20.0 × 37.0 mm, spline 5.7 mm, shaft offset 10.45 mm,
+  ear span 54 × 20 mm, ear thickness 2.6 mm, ear underside 26.8 mm, modelled
+  **4 × Ø4.0 mm holes at 50 mm along × 10 mm across** as open keyhole/U-slot
+  channels), **not a measurement of the purchased clone**. Clone drawings vary
+  (body 40.0–40.9, case 36.6–39, ear underside 26.6–28, overall 42.7–47.6 with
+  horn; official middle view simplified and `kernelcad_mg995.step` is only a
+  plain case box). Caliper-measure the purchased case/ears/holes/shaft and
+  supplied horn/spline; update `cad/params.py`; re-run CAD; print/fit
+  `pan_mount_test_coupon` and `fit_coupon` before final-printing any
+  MG996R-interface part.
 - **S20 assorted-hardware contents, lengths, stock and prices are UNVERIFIED.**
   Verify every screw, pin, retainer and threaded interface physically.
 - Use **separate external supplies:** 5 V 5 A servo rail, 5 V ≥10 A motor rail
@@ -67,15 +76,19 @@ Before any spin-up/feed/launch test:
 - Tilt moves −10°/+20° and pan ±80°; feed pushers move 24 mm inside the BB
   channels. Verify harness service loops and no finger traps before powered
   motion. Pinch points around flywheel nips and feed cranks can cut or crush.
-- Steel ballast plate (~200.6 g) and captive trim ballast (35.2 g) must be
-  physically retained against falling/tilting. Secure them before any test.
-- The stand is a stationary tripod on a low tray; confirm COM/support margin
-  physically and prevent tipping/vibration. Do not operate on a soft/uneven
-  surface near the edge of a table.
+- The hidden-hub revision has **no floor ballast plate**; only the captive
+  cradle trim ballast (35.2 g) must be physically retained against
+  falling/tilting. Secure it before any test.
+- The stand is a stationary tripod on the flush `hub_bottom_cap` rim and three
+  r65 mm legs; confirm ballast-free COM/support margin physically (CAD
+  estimate 30.1 mm) and prevent tipping/vibration. Do not operate on a
+  soft/uneven surface near the edge of a table. Check the 3 cap countersunk
+  screws are flush and retained, and that hub-mounted electronics/harness
+  cannot touch the rotating pan/turntable or exit the 220° notch.
 
 ## 5. Firmware/software gate (currently closed)
 
-The pre-existing uncommitted firmware/software still contain legacy
+The included legacy pre-existing firmware/software still contain old
 wing-hinge/deploy and mobility (hip/disc) states. In this stationary CAD:
 - PCA9685 channels used are ch0 pan, ch1 tilt, ch2 parallel feed SG90s,
   ch3/ch4 slide SG90s; **ch9 deploy is reserved/unused**.
@@ -101,9 +114,10 @@ supplies before any guarded live test.
 ## 7. Scope exclusions and honesty
 
 - Rotary gel feeder (`586944f`) is excluded; unrelated portal/stepper/tilt/gel
-  work and pre-existing uncommitted gel firmware edits are not part of this
-  OVIS-1 6 mm BB build.
-- Physical tests not run: print/fit, servo measurement/endpoints, relay/E-stop
-  cuts, motor/flywheel spin direction and balance, pinch/compression, feed
-  reliability, containment, camera FOV, harness routing, velocity/Joule
-  measurement, or any live firing. See `docs/OPEN_ISSUES.md`.
+  work and pre-existing gel firmware edits are not part of this OVIS-1 6 mm BB
+  build or the standalone Vados snapshot.
+- Physical tests not run: print/fit, purchased MG996R measurement/endpoints,
+  relay/E-stop cuts, motor/flywheel spin direction and balance,
+  pinch/compression, feed reliability, containment, camera FOV, harness
+  routing, velocity/Joule measurement, or any live firing. See
+  `docs/OPEN_ISSUES.md`.

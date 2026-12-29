@@ -10,10 +10,21 @@
 ## 0. Hard prerequisites (do not skip)
 
 1. Read [`SAFETY.md`](SAFETY.md) and [`OPEN_ISSUES.md`](OPEN_ISSUES.md).
-2. **Do not final-print `base_deck`, `pan_mount_left` or `pan_mount_right`**
-   until the purchased MG996R is measured and CAD re-run; the current ear
-   geometry is `PROVISIONAL TYPICAL_UNMEASURED`. Print/use the
-   `pan_mount_test_coupon` first. Verify S20 fasteners/pins too.
+2. **Do not final-print MG996R-interface parts yet** (`tripod_hub`,
+   `hub_bottom_cap`, `tilt_yoke`, `cradle` and any horn/spline/ear-fit part)
+   until the purchased MG996R is measured and CAD re-run. The current
+   geometry is the TowerPro **official-datasheet nominal envelope** (case
+   40.9 × 20.0 × 37.0 mm, spline 5.7 mm, shaft offset 10.45 mm, ear span
+   54 × 20 mm, ear thickness 2.6 mm, ear underside 26.8 mm, modelled
+   **4 × Ø4.0 mm** ear-hole pattern at **50 mm along × 10 mm across**, modelled
+   as open keyhole/U-slot channels), not a measurement of the supplied clone.
+   Clone drawings vary (body 40.0–40.9, case 36.6–39, ear underside 26.6–28,
+   overall 42.7–47.6 with horn; the official middle view is simplified).
+   Caliper-measure the real case/ears/holes/shaft/supplied horn/spline, update
+   `cad/params.py`, re-run CAD/checks, and print/fit `pan_mount_test_coupon`
+   and `fit_coupon` (28 × 62 × 4 mm pan coupon with the same four rounded-square
+   5.4 mm slots, 1.7 mm fillets and a 0.3 mm per-side case opening (mounts
+   use 0.25 mm per-side case clearance)). Verify S20 fasteners/pins too.
 3. **Firmware/software are legacy (unreconciled)**. They still contain old
    wing-hinge/deploy and mobility/hip/disc logic and may drive ch9. Do not power
    electronics from them. Reconcile to the stationary channel map first:
@@ -46,8 +57,13 @@
 
 ## 2. Pan (ch0) and tilt (ch1) endpoints
 
-1. Fit horns only after measuring the MG996R in `base_deck`/pan mounts; verify
-   case/ears/horn clearance.
+1. Fit horns only after measuring the MG996R against the hub clamp bars/cap
+   and the tilt yoke/cradle (straight-up pan insertion with cap off; 4× M3×8
+   + 0.5 mm washers from below into the overhead clamp-bar blind pilots);
+   verify case/ears/horn clearance and the supplied horn
+   bolt pattern/spline coupling (only a nominal Ø24 × 3.5 mm disc envelope is
+   modelled). Do not rely on the servo horn as a mechanical stop until
+   bench-verified.
 2. With pods/shields removed or restrained and harness slack checked, sweep
    small pulse steps around neutral and find mechanical limits:
    - intended CAD range: **pan ±80°**, **tilt −10°…+20°**;
@@ -59,7 +75,7 @@
    CAD checks only prove geometry at modeled poses.
 4. Confirm tilt holds with 35.2 g trim ballast at the rear cradle shelf, or
    adjust captive trim only after weighing the actual cradle group; target COM
-   within 15 mm of tilt axis (CAD estimate 10.12 mm). Do not rely on servo
+   within 15 mm of tilt axis (CAD estimate 10.5 mm). Do not rely on servo
    holding torque as a safety stop.
 
 ## 3. Lateral slide SG90s (ch3/ch4)

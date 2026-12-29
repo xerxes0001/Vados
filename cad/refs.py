@@ -7,6 +7,7 @@ assumptions/envelopes, not measurements of purchased parts.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 
 import cadquery as cq
 
@@ -42,61 +43,74 @@ def _dx(side: str, offset: float) -> float:
 # Servo envelopes
 # ---------------------------------------------------------------------------
 
-def _mg996r_height_case(cx: float, cy: float, z_case0: float, shaft_down: bool = True):
-    z0 = z_case0
-    z1 = z0 + P.MG996R_CASE_H
-    case = box(cx - P.MG996R_BODY[1] / 2.0, cx + P.MG996R_BODY[1] / 2.0,
-               cy - P.MG996R_BODY[0] / 2.0, cy + P.MG996R_BODY[0] / 2.0,
-               z0, z1)
-    if shaft_down:
-        spline = cyl(cx, cy + P.MG996R_SHAFT_OFFSET, 3.0, z0 - P.MG996R_SPLINE_L, z0 + 0.2)
-    else:
-        spline = cyl(cx, cy + P.MG996R_SHAFT_OFFSET, 3.0, z1 - 0.2, z1 + P.MG996R_SPLINE_L)
-    return case.union(spline)
-
-
 def pan_servo():
-    """Vertical pan MG996R in the compact stand, case world Z20-56."""
+    """Vertical pan MG996R (official datasheet nominal, NOT measured)."""
     cy = P.PAN_SERVO_CENTER_Y
     z0 = P.PAN_SERVO_CASE_Z0
     z1 = P.PAN_SERVO_CASE_Z1
-    body = _mg996r_height_case(0.0, cy, z0, shaft_down=False)
-    case_half_l = P.MG996R_BODY[0] / 2.0
-    ear_half_span = P.MG996R_EAR_SPAN / 2.0
+    half_l = P.MG996R_CASE_L / 2.0
+    half_w = P.MG996R_CASE_W / 2.0
     ear_half_w = P.MG996R_EAR_WIDTH / 2.0
+    ear_half_span = P.MG996R_EAR_SPAN / 2.0
     ear_z0 = z0 + P.MG996R_EAR_UNDERSIDE_FROM_CASE_BOTTOM
     ear_z1 = ear_z0 + P.MG996R_EAR_THICKNESS
-    ears = box(-ear_half_w, ear_half_w, cy + case_half_l, cy + ear_half_span, ear_z0, ear_z1)
-    ears = ears.union(box(-ear_half_w, ear_half_w, cy - ear_half_span, cy - case_half_l, ear_z0, ear_z1))
-    shape = body.union(ears)
+    case = box(-half_w, half_w, cy - half_l, cy + half_l, z0, z1)
+    ears = box(-ear_half_w, ear_half_w, cy + half_l, cy + ear_half_span, ear_z0, ear_z1)
+    ears = ears.union(box(-ear_half_w, ear_half_w, cy - ear_half_span, cy - half_l, ear_z0, ear_z1))
+    shape = case.union(ears)
+    hole_r = P.MG996R_EAR_HOLE_D / 2.0
     for sx in (-1.0, 1.0):
         hx = sx * P.MG996R_EAR_HOLE_SPACING_ACROSS / 2.0
-        shape = shape.cut(cyl(hx, P.MG996R_EAR_HOLE_FRONT_FROM_SHAFT,
-                              P.MG996R_EAR_HOLE_D / 2.0, ear_z0 - 1.0, ear_z1 + 1.0))
-        shape = shape.cut(cyl(hx, -P.MG996R_EAR_HOLE_REAR_FROM_SHAFT,
-                              P.MG996R_EAR_HOLE_D / 2.0, ear_z0 - 1.0, ear_z1 + 1.0))
-    spline = cyl(0.0, 0.0, 3.0, z1, z1 + P.MG996R_SPLINE_L)
+        # Front U-slot: hole tangent to ear tip, open toward +Y.
+        hy_f = P.MG996R_EAR_HOLE_FRONT_FROM_SHAFT
+        shape = shape.cut(cyl(hx, hy_f, hole_r, ear_z0 - 1.0, ear_z1 + 1.0))
+        shape = shape.cut(box(hx - hole_r, hx + hole_r, hy_f, cy + ear_half_span + 0.5,
+                              ear_z0 - 1.0, ear_z1 + 1.0))
+        # Rear U-slot: open toward -Y.
+        hy_r = P.MG996R_EAR_HOLE_REAR_FROM_SHAFT
+        shape = shape.cut(cyl(hx, hy_r, hole_r, ear_z0 - 1.0, ear_z1 + 1.0))
+        shape = shape.cut(box(hx - hole_r, hx + hole_r, cy - ear_half_span - 0.5, hy_r,
+                              ear_z0 - 1.0, ear_z1 + 1.0))
+    spline = cyl(0.0, 0.0, 3.0, z1, P.PAN_SERVO_CASE_Z1 + P.MG996R_SPLINE_L)
+    # Horn envelope (nominal 24 mm disc, 3.5 mm thick) for clearance checks.
     horn = cyl(0.0, 0.0, 12.0, z1 + 2.5, z1 + 6.0)
     return Ref("pan_mg996r", _w(shape.union(spline).union(horn)), "servo", 55.0, "MG996R",
-               "vertical pan servo under compact deck; world Z20-56 (body Z80-116); "
-               "ears/flange holes PROVISIONAL TYPICAL_UNMEASURED, not verified")
+               "vertical pan servo inside the fixed hidden tripod_hub; official datasheet nominal "
+               "envelope (case 40.9x20x37 + 5.7 spline, open U-slot ears, 24x3.5 horn); NOT measured - "
+               "verify purchased clone with calipers and pan_mount_test_coupon")
 
 
 def tilt_servo():
     """Central tilt MG996R on fixed yoke pedestal, spline +X on tilt axis.
 
-    Shaft offset along the vertical 40.7 mm case long axis: the case centre
-    is TILT_AXIS_Z + MG996R_SHAFT_OFFSET, so the spline sits on the tilt axis
-    (same MG996R_SHAFT_OFFSET convention as the pan servo).
+    Official datasheet nominal envelope (NOT measured): shaft axis is offset
+    +MG996R_SHAFT_OFFSET in Z from the case centre so the spline lies on the
+    tilt axis; case shifted +X so both faces clear the cradle pivot plates by
+    0.5 mm.  Ears are open U-slot tabs in the YZ plane at X 8.8..11.4.
     """
-    case = box(-P.MG996R_CASE_H / 2.0, P.MG996R_CASE_H / 2.0,
-               -P.MG996R_BODY[1] / 2.0, P.MG996R_BODY[1] / 2.0,
+    half_w = P.MG996R_CASE_W / 2.0
+    ear_half_w = P.MG996R_EAR_WIDTH / 2.0
+    case = box(P.TILT_SERVO_X0, P.TILT_SERVO_X1, -half_w, half_w,
                P.TILT_SERVO_CASE_Z0, P.TILT_SERVO_CASE_Z1)
-    spline = cyl_x(0.0, P.TILT_AXIS_Z, 3.0, 18.0, 22.5)
-    return Ref("tilt_mg996r", _w(case.union(spline)), "servo", 55.0, "MG996R",
-               "central tilt servo on fixed tilt_yoke pedestal (world axis Z145); "
-               "case offset +MG996R_SHAFT_OFFSET in Z so spline stays on axis; "
-               "spline +X to cradle right pivot plate; PCA9685 ch1")
+    ears = box(P.TILT_EAR_X0, P.TILT_EAR_X1, -ear_half_w, ear_half_w,
+               P.TILT_EAR_SPAN_Z0, P.TILT_EAR_SPAN_Z1)
+    shape = case.union(ears)
+    hole_r = P.MG996R_EAR_HOLE_D / 2.0
+    for sy in (-1.0, 1.0):
+        yy = sy * P.TILT_EAR_HOLE_Y
+        for z_hole, z_tip in ((P.TILT_EAR_HOLE_Z_BOTTOM, P.TILT_EAR_SPAN_Z0 - 0.5),
+                              (P.TILT_EAR_HOLE_Z_TOP, P.TILT_EAR_SPAN_Z1 + 0.5)):
+            shape = shape.cut(cyl_x(yy, z_hole, hole_r, P.TILT_EAR_X0 - 1.0, P.TILT_EAR_X1 + 1.0))
+            z0, z1 = sorted((z_hole, z_tip))
+            shape = shape.cut(box(P.TILT_EAR_X0 - 1.0, P.TILT_EAR_X1 + 1.0,
+                                  yy - hole_r, yy + hole_r, z0, z1))
+    spline = cyl_x(0.0, P.TILT_AXIS_Z, 3.0, P.TILT_SPLINE_X0, P.TILT_SPLINE_X1)
+    horn = cyl_x(0.0, P.TILT_AXIS_Z, P.TILT_HORN_R, P.TILT_HORN_X0, P.TILT_HORN_X1)
+    return Ref("tilt_mg996r", _w(shape.union(spline).union(horn)), "servo", 55.0, "MG996R",
+               "central tilt servo on fixed tilt_yoke pedestal (world axis Z145); official "
+               "datasheet nominal envelope with open U-slot ears, spline +X to cradle right "
+               "pivot plate bore, and 24x3.5 horn envelope outside plate; NOT measured - "
+               "verify purchased clone before final printing/running; PCA9685 ch1")
 
 
 def slide_servos_body(offset: float = 0.0):
@@ -149,8 +163,43 @@ def feed_servos_body(offset: float = 0.0):
 
 
 # ---------------------------------------------------------------------------
-# Bearings, ballast
+# Electronics references (vertical wall-mounted inside the fixed hub)
 # ---------------------------------------------------------------------------
+
+_ELEC_META = {
+    "pca9685": (12.0, "PCA9685 16-ch", "servo/pwm driver; planning envelope 62x25x12"),
+    "esp32_s3_cam_board": (18.0, "Freenove ESP32-S3-WROOM CAM",
+                           "envelope 50x25x8; camera head on FPC to tilting cradle"),
+    "dual_flywheel_motor_driver": (12.0, "dual H-bridge / dual MOSFET motor driver",
+                                   "planning envelope 24x18x8; must drive FOUR pod motors; verify board/current on bench"),
+    "buck_5v_3v3": (8.0, "buck converter module",
+                    "stack/module envelope 20x15x8; verify board"),
+    "74ahct125_level_shifter": (5.0, "74AHCT125 module",
+                                "LED ring level shifter 20x15x8; <=25% brightness in firmware"),
+}
+
+
+def _hub_wall_board(angle_deg, width, thickness, z0, z1):
+    """Board envelope standing against the hub inner wall at radial angle.
+
+    Local frame: +X radial.  The outer face x = sqrt(R_IN^2 - (w/2)^2) makes
+    the two outer radial corners touch the inner wall (r = HUB_R_IN) with a
+    small chordal gap at the middle; thickness runs inward; width tangential.
+    """
+    r_out = math.sqrt(P.HUB_R_IN ** 2 - (width / 2.0) ** 2)
+    b = box(r_out - thickness, r_out, -width / 2.0, width / 2.0, z0, z1)
+    return b.rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), angle_deg)
+
+
+def electronics_refs():
+    r = []
+    for name, ang, width, thick, height, z0 in P.HUB_ELEC_BOARDS:
+        mass, mat, note = _ELEC_META[name]
+        s = _hub_wall_board(ang, width, thick, z0, z0 + height)
+        r.append(Ref(name, _w(s), "electronics", mass, mat,
+                     note + f"; fixed in hidden hub, wall-mounted at {ang:g} deg "
+                            "(planning envelope, retention/wiring bench check)"))
+    return r
 
 def _ring_x(y, z, r_out, r_in, x0, x1):
     return cyl_x(y, z, r_out, x0, x1).cut(cyl_x(y, z, r_in, x0 - 1.0, x1 + 1.0))
@@ -171,54 +220,6 @@ def tilt_bearing():
     return [bearing, stub]
 
 
-def _ballast_plate_shape():
-    plate = cyl(0.0, 0.0, P.BALLAST_PLATE_R, 0.0, P.BALLAST_PLATE_T)
-    # Three leg/stand cut-outs clear of the tripod feet and electronics.
-    for name in ("front_right", "front_left", "rear"):
-        hx, hy = P.hip_xy(name)
-        # reuse old hip positions only as lightening marks; keep plate mass ~200 g
-        plate = plate.cut(cyl(hx, hy, P.BALLAST_HIP_HOLE_R, -1.0, P.BALLAST_PLATE_T + 1.0))
-    for sx in (-1.0, 1.0):
-        xa, xb = sorted((sx * P.BALLAST_ARM_NOTCH_X0, sx * 62.0))
-        plate = plate.cut(box(xa, xb, -P.BALLAST_ARM_NOTCH_Y, P.BALLAST_ARM_NOTCH_Y,
-                              -1.0, P.BALLAST_PLATE_T + 1.0))
-    return plate
-
-
-def ballast_plate_mass_g():
-    return _ballast_plate_shape().val().Volume() * P.BALLAST_STEEL_DENSITY / 1000.0
-
-
-def ballast_plate_stationary():
-    # Resting on the low base_tray (body Z60-63.5 -> world 0-3.5)
-    s = _ballast_plate_shape().translate((0.0, 0.0, 63.5 + P.BODY_Z_SHIFT))
-    return Ref("ballast_200g_stationary", s, "ballast", ballast_plate_mass_g(), "steel plate 3.0 mm",
-               "same ~200 g Ø121 x 3.0 steel plate resting on low floor tray (world Z3.5-6.5); "
-               "no walking base drum")
-
-
-# ---------------------------------------------------------------------------
-# Electronics references (low tray layer, world Z7.25-19.25)
-# ---------------------------------------------------------------------------
-
-def electronics_refs():
-    r = []
-    r.append(Ref("pca9685", _w(box(-31.0, 31.0, 7.5, 32.5, 67.25, 79.25)), "electronics", 12.0,
-                 "PCA9685 16-ch", "low electronics layer above ballast/tray, below pan servo"))
-    r.append(Ref("esp32_s3_cam_board", _w(box(-25.0, 25.0, -34.5, -9.5, 67.5, 75.5)), "electronics", 18.0,
-                 "Freenove ESP32-S3-WROOM CAM", "envelope 50x25x8; camera head on FPC to tilting cradle"))
-    r.append(Ref("74ahct125_level_shifter", _w(box(-55.0, -35.0, -10.0, 5.0, 67.5, 75.5)), "electronics", 5.0,
-                 "74AHCT125 module", "LED ring level shifter; <=25% brightness in firmware"))
-    r.append(Ref("buck_5v_3v3", _w(box(35.0, 55.0, -10.0, 5.0, 67.5, 75.5)), "electronics", 8.0,
-                 "buck converter module", "stack/module envelope assumption; verify board"))
-    r.append(Ref("dual_flywheel_motor_driver",
-                 _w(box(26.0, 50.0, -32.0, -14.0, 67.5, 75.5)), "electronics", 12.0,
-                 "dual H-bridge / dual MOSFET motor driver",
-                 "planning envelope 24x18x8; must drive FOUR pod motors (pair/parallel or 2 channels); "
-                 "verify board/current on bench"))
-    return r
-
-
 # ---------------------------------------------------------------------------
 # Camera / LED ring (tilt with cradle)
 # ---------------------------------------------------------------------------
@@ -227,7 +228,7 @@ def camera_refs_body():
     cam = Ref("camera_module_ov2640", box(P.CAMERA_SLIT_X - 10.0, P.CAMERA_SLIT_X + 10.0,
                                           5.5, 15.5, P.EYE_Z - 10.0, P.EYE_Z + 10.0),
               "camera", 10.0, "OV2640/OV5640 camera head",
-              "behind right eye slit; FPC tail to ESP32 board in low tray")
+              "behind right eye slit; FPC tail to ESP32 board on the hub cavity wall")
     lens = Ref("camera_lens_tube", cyl_y(P.CAMERA_SLIT_X, P.EYE_Z, 6.0, 15.5, 27.5),
                "camera", 2.0, "lens barrel", "front element ~20 mm behind inner shell at world Z222")
     ring = Ref("ws2812_ring", cyl_y(P.LED_SLIT_X, P.EYE_Z, P.WS2812_RING_OD / 2.0, 5.5, 9.5)
@@ -321,15 +322,13 @@ TILT_REF_PREFIXES = ("camera_", "flywheel_", "launcher_motor_", "feed_sg90_",
                      "slide_sg90_", "ws2812_")
 
 
-def stationary_refs(include_ballast=True, include_launcher=True, include_camera=True,
+def stationary_refs(include_launcher=True, include_camera=True,
                     include_trim_ballast=True, opened=False, slide_offset=None, tilt_deg=0.0):
     refs = [pan_servo(), tilt_servo()]
     refs += tilt_bearing()
     refs += electronics_refs()
     refs += slide_servos(tilt_deg)
     refs += feed_servos(opened=opened, slide_offset=slide_offset, tilt_deg=tilt_deg)
-    if include_ballast:
-        refs.append(ballast_plate_stationary())
     if include_camera:
         refs += camera_refs(tilt_deg)
     if include_launcher:

@@ -29,6 +29,15 @@ Schematic: [`ovis1_schematic.svg`](ovis1_schematic.svg) /
 
 - **6 servos total** (2 MG996R + 4 SG90), all signal wires from one PCA9685 at
   I2C address `0x40` on GPIO1/2, logic VCC 3.3 V only.
+- **Electronics location:** the PCA9685, ESP32-S3 CAM board, dual motor driver,
+  buck 5V/3V3 and 74AHCT125 are modelled as wall-mounted envelopes inside the
+  fixed `tripod_hub` around the vertical pan servo (PCA9685 at −8°, ESP32 at
+  188°, driver at 90°, buck at 60°, shifter at 120°). Cad clears them by
+  0.25 mm to cap top/top ring; retention (VHB/ties/brackets), insulation,
+  strain relief and the harness path are **unmodelled bench items**. The main
+  harness exits through the **220° notch** in the hub wall bottom and
+  `hub_bottom_cap` rim. Verify leads clear the rotating turntable, pan servo
+  and cap screws before powering.
 - **Four 5 V brushed motors + four Ø26×9 mm flywheels** in two side pods on
   lateral T-rail slides. Each pod has its upper/lower pair on one H-bridge
   channel (one polarity reversed for counter-rotation).
@@ -124,6 +133,6 @@ wing/ch9-deploy interlock.
   polarity, E-stop and ARM relay hardware cuts, GPIO38/39 divider voltages,
   PWM=0-off and logic stay-up. Then bench-calibrate with horns/links/wheels
   removed and guards fitted. **No physical test has been run.**
-- Firmware/software are legacy pre-existing uncommitted code with old
+- Firmware/software are legacy pre-existing code with old
   wing/deploy/mobility semantics; see [`docs/DESIGN.md`](../../docs/DESIGN.md)
   §10 and [`docs/OPEN_ISSUES.md`](../../docs/OPEN_ISSUES.md) G3.

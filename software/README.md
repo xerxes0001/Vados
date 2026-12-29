@@ -2,7 +2,7 @@
 
 > **Host software only.** These Python modules model/protocol/debug the
 > OVIS-1 host side; they do **not** control verified hardware and have not been
-> reconciled with the stationary CAD rebuild. Pre-existing uncommitted code
+> reconciled with the stationary CAD rebuild. Legacy pre-existing code
 > still contains the old wing-hinge/deploy and "walking" hip/belly-disc/mobility
 > state machine, `walk` protocol field and `deploy_*`/`walk_*` telemetry.
 >
@@ -11,8 +11,8 @@
 > PCA9685 **ch9 is reserved/unused**; intended channels are ch0 pan MG996R,
 > ch1 tilt MG996R, ch2 two parallel feed SG90s, ch3/ch4 lateral slide SG90s.
 > See `docs/OPEN_ISSUES.md` G3, `docs/DESIGN.md` §10 and `firmware/README.md`.
-> Preserve unrelated gel/portal/stepper/tilt work and pre-existing gel firmware
-> edits during reconciliation.
+> Preserve unrelated gel/portal/stepper/tilt work and the pre-existing gel
+> firmware path during reconciliation.
 >
 > Projectiles are **6 mm plastic airsoft BBs only**; ANSI Z87.1/EN166 eye
 > protection, controlled backstop and fixed wheel guards/enclosures are
@@ -53,7 +53,7 @@ Test files remaining:
 
 `docs/simulation_report.json` was deleted because it contained stale
 wing-open/ch9-deply/mobility results from the old model. `software/ovis/showcase.py`
-still exists as pre-existing code and its `test_showcase.py` still passes, but
+still exists as legacy pre-existing code and its `test_showcase.py` still passes, but
 its output must **not** be presented as current stationary CAD or hardware
 verification. `docs/SIMULATION.md` explains the host-only scope and the open
 reconciliation work. Do not regenerate/commit a new showcase report as evidence

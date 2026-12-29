@@ -164,7 +164,7 @@ arrow(99, 97, 99, 94, ORG, lw=1.2, style="-", ls=":")
 box(3, 5, 190, 27, "Preserved planning launch/feed timing & hard gates (NOT RUN on hardware)",
     ["Intended sequence: 350 ms spin-up -> 250 ms feed pulse (ch2 1500/1050 us, both feed SG90s) -> 150 ms coast/retract -> idle. Physical FIRE only; one press = one sequence; hold never repeats.",
      "Boot DISARMED; E-stop cuts both +5 V rails in hardware and latches ESTOP; heartbeat >300 ms or ARM loss aborts motors/feed and requires fresh link + ARM off->on cycle. Verify all cuts with meters before connecting loads.",
-     "GATES: MG996R dimensions PROVISIONAL — measure real servo and re-run CAD before final-printing base_deck/pan_mount_left/right; print pan_mount_test_coupon first. S20 hardware contents/lengths/prices UNVERIFIED.",
+     "GATES: MG996R dimensions PROVISIONAL — measure real servo and re-run CAD before final-printing tripod_hub/hub_bottom_cap/tilt_yoke/cradle; print pan_mount_test_coupon + fit_coupon first. Electronics are wall-mounted envelopes inside the fixed tripod_hub (retention/routing unmodelled bench items); harness exits the 220° notch. S20 hardware contents/lengths/prices UNVERIFIED.",
      "LEGACY FIRMWARE/SOFTWARE STILL CONTAIN OLD WING/DEPLOY/MOBILITY STATES — do NOT power from them until reconciled to ch0 pan, ch1 tilt, ch2 parallel feed, ch3/ch4 slide, ch9 reserved/unused. Preserve unrelated gel/twin-layout work.",
      "No physical print/fit, servo endpoint, E-stop/relay/fuse, powered motion, wheel/feed, containment, camera FOV or velocity/Joule test has been run. 6 mm plastic BBs only; ANSI Z87.1/EN166 eye protection, controlled backstop and fixed wheel guards mandatory."],
     fc="#fff7ed", ec=RED, title_color=RED, lw=1.8, title_size=9.6, body_size=7.35)
