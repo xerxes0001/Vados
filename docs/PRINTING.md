@@ -2,6 +2,8 @@
 
 [Home](../README.md) · [Part atlas](PARTS.md) · [Mesh checks](VALIDATION.md) · [Print log](../data/print-log.csv)
 
+> **Getting a quote for the whole model?** Send the [one-page quantity sheet](../data/quantity-sheet.pdf) or [spreadsheet](../data/quantities.csv) with the files. The model uses 20 of the 23 designs in 25 positions. A default order of one per file includes three extras and misses five repeat positions. Four meshes need review, and the guard has a mirrored instance. [Read the handoff notes](../README.md#asking-a-print-shop-for-a-quote) before ordering.
+
 This guide covers only the five exterior STLs in the [23-part atlas](PARTS.md). They represent seven white covers: one left and one right shell, one left and one right shield, and three copies of the same petal. The initial design called for white PLA+ on these cosmetic surfaces. No physical print has been documented. Start with your printer manufacturer’s profile for the actual filament, nozzle and machine.
 
 ![Sections through each of the five meshes, at three heights](../media/sections.png)

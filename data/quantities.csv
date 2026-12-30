@@ -1,0 +1,24 @@
+group,file,model_positions,historical_material,volume_limit_0.1_pct,notes
+Exterior,shell_left.stl,1,PLA+,Within,
+Exterior,shell_right.stl,1,PLA+,Within,
+Exterior,shield_left.stl,1,PLA+,Within,
+Exterior,shield_right.stl,1,PLA+,Within,
+Exterior,petal.stl,3,PLA+,Within,One cover per leg
+Frame,tripod_core.stl,1,PETG,Within,
+Frame,leg_stationary.stl,3,PETG,Within,Three tripod positions
+Frame,turntable.stl,1,PETG,Review,
+Frame,tilt_yoke.stl,1,PETG,Review,
+Frame,cradle.stl,1,PETG,Within,
+Frame,camera_mount.stl,1,PLA+,Within,
+Internal,pod_module_left.stl,1,PETG,Within,
+Internal,pod_module_right.stl,1,PETG,Within,
+Internal,pod_guard_cover.stl,2,PETG,Within,Mirrored in CAD; fit unresolved
+Internal,pod_feed_pusher_left.stl,1,PETG,Within,
+Internal,pod_feed_pusher_right.stl,1,PETG,Within,
+Internal,pod_feed_crank_left.stl,1,PETG,Review,
+Internal,pod_feed_crank_right.stl,1,PETG,Review,
+Internal,slide_crank_left.stl,1,PETG,Within,
+Internal,slide_crank_right.stl,1,PETG,Within,
+Extra,pan_mount_test_coupon.stl,0,PETG,Within,Test only
+Extra,fit_coupon.stl,0,PETG,Within,Test only
+Extra,foot_pad_stationary_optional.stl,0,TPU,Within,Optional; absent from model
