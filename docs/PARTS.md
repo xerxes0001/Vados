@@ -4,11 +4,11 @@
 
 ![Open robot with labels for shells, shields, waist, frame, petals and tripod](../media/anatomy.png)
 
-Each name below opens a **two-view card** rendered from that part’s actual mesh. A and B show opposite sides at the same elevation. The cards are scaled independently, so compare sizes using the [measurements](../data/exterior.csv), not the image widths. The left and right names follow the model, not the viewer’s screen.
+Select a **filename** to open its STL on GitHub, then **Download raw file** to save it. Select **Views** for a two-view card rendered from the mesh. A and B show opposite sides at the same elevation. The cards are scaled independently, so compare sizes using the [exterior measurements](../data/exterior.csv) and [other 18 measurements](../data/additional.csv). Left and right follow the model, not the viewer’s screen.
 
-The animation uses **20 distinct designs in 25 positions**. The petal and leg each appear three times and the guard cover twice. Three additional designs are test or optional pieces. Only the five exterior designs have downloadable STL files and the current [mesh review](VALIDATION.md).
+All **23 designs** have downloadable STLs. The animation uses **20 distinct designs in 25 positions**. The petal and leg each appear three times and the guard cover twice. Three additional designs are test or optional pieces. **Review** marks the four original STLs outside the [0.1% volume limit](VALIDATION.md#additional-18-files).
 
-## Exterior · seven visible covers
+## Exterior covers
 
 ![Five exterior shapes](../media/exterior.png)
 
@@ -60,14 +60,14 @@ The short white cover below the waist. Its rounded top and taper toward the foot
 
 The lower hub, legs and petals provide a fixed reference. The circular plate and the frame above it move with the body in the animation. The motion is assigned in software; the drawings do not establish actual bearing travel.
 
-| Two-view card | Role | What to look for |
-|---|---|---|
-| [`tripod_core`](../media/parts/tripod_core.png) | Central support | An open, ring-topped hub with projecting supports. Its central opening distinguishes it from the solid-looking turntable. Physical mounting remains unchecked. |
-| [`leg_stationary`](../media/parts/leg_stationary.png) | Tripod leg | An angular dark strut with a broader foot and an offset upper end. A petal hides most of it in the closed view. The animation keeps all three feet stationary. |
-| [`turntable`](../media/parts/turntable.png) | Waist platform | A shallow circular plate with a stepped rim and small openings. It sits visually between the fixed centre and the moving body, largely concealed by the shell. |
-| [`tilt_yoke`](../media/parts/tilt_yoke.png) | Upright frame | A tall upright on a round foot with a prominent opening near the top. It is distinct from the low, wide cradle. The animation does not demonstrate independent tilt. |
-| [`cradle`](../media/parts/cradle.png) | Interior support frame | An open rectangular skeleton with crosspieces, upright tabs and long edges. In the assembled view, only fragments are visible through the side openings. |
-| [`camera_mount`](../media/parts/camera_mount.png) | Camera carrier | A thin bar with short projecting tabs. This is the modelled carrier, not a camera or circuit board. The fixing points and clear field of view are unresolved. |
+| STL | Card | In display | Role | What to look for |
+|---|---|---:|---|---|
+| [`tripod_core.stl`](../tripod_core.stl) | [Views](../media/parts/tripod_core.png) | 1 | Central support | An open, ring-topped hub with projecting supports. Its central opening distinguishes it from the solid-looking turntable. Physical mounting remains unchecked. |
+| [`leg_stationary.stl`](../leg_stationary.stl) | [Views](../media/parts/leg_stationary.png) | 3 | Tripod leg | An angular dark strut with a broader foot and an offset upper end. A petal hides most of it in the closed view. The animation keeps all three feet stationary. |
+| [`turntable.stl`](../turntable.stl) · **Review** | [Views](../media/parts/turntable.png) | 1 | Waist platform | A shallow circular plate with a stepped rim and small openings. It sits visually between the fixed centre and the moving body, largely concealed by the shell. |
+| [`tilt_yoke.stl`](../tilt_yoke.stl) · **Review** | [Views](../media/parts/tilt_yoke.png) | 1 | Upright frame | A tall upright on a round foot with a prominent opening near the top. It is distinct from the low, wide cradle. The animation does not demonstrate independent tilt. |
+| [`cradle.stl`](../cradle.stl) | [Views](../media/parts/cradle.png) | 1 | Interior support frame | An open rectangular skeleton with crosspieces, upright tabs and long edges. In the assembled view, only fragments are visible through the side openings. |
+| [`camera_mount.stl`](../camera_mount.stl) | [Views](../media/parts/camera_mount.png) | 1 | Camera carrier | A thin bar with short projecting tabs. This is the modelled carrier, not a camera or circuit board. The fixing points and clear field of view are unresolved. |
 
 ## Internal shapes
 
@@ -75,17 +75,17 @@ The lower hub, legs and petals provide a fixed reference. The circular plate and
 
 These historical models give the open view its silhouette. The names describe the original CAD organisation. The animation moves these forms as groups; it does not simulate internal actuation.
 
-| Two-view card | Role | What to look for |
-|---|---|---|
-| [`pod_module_left`](../media/parts/pod_module_left.png) | Left internal housing | A deep, open-sided box with a stepped top. Compare the offset projections to the right housing to identify the side. |
-| [`pod_module_right`](../media/parts/pod_module_right.png) | Right internal housing | The opposing box form. The open face and top projections are reversed relative to the left housing. |
-| [`pod_guard_cover`](../media/parts/pod_guard_cover.png) | Guard panel | A broad flat plate with two large scallops on one edge. Both instances share a name; neither is an exterior side shield. |
-| [`pod_feed_pusher_left`](../media/parts/pod_feed_pusher_left.png) | Left slider form | A slender stem with a broad top and offset detail at the other end. Use the card to distinguish it from the right variant. |
-| [`pod_feed_pusher_right`](../media/parts/pod_feed_pusher_right.png) | Right slider form | The opposing stem. Its offset details are handed relative to the left shape, although both look alike edge-on. |
-| [`pod_feed_crank_left`](../media/parts/pod_feed_crank_left.png) | Left short arm | A small link with a wide circular opening and raised end. Its short silhouette separates it from the longer slide arm. |
-| [`pod_feed_crank_right`](../media/parts/pod_feed_crank_right.png) | Right short arm | The matching short link. The raised end sits on the opposite side in the paired image. |
-| [`slide_crank_left`](../media/parts/slide_crank_left.png) | Left long arm | An elongated flat arm with a circular end. The offset at its narrow tip is easier to see in the second view. |
-| [`slide_crank_right`](../media/parts/slide_crank_right.png) | Right long arm | The companion long arm. Compare the direction of the end feature with the left card rather than judging by length alone. |
+| STL | Card | In display | Role | What to look for |
+|---|---|---:|---|---|
+| [`pod_module_left.stl`](../pod_module_left.stl) | [Views](../media/parts/pod_module_left.png) | 1 | Left internal housing | A deep, open-sided box with a stepped top. Compare the offset projections to the right housing to identify the side. |
+| [`pod_module_right.stl`](../pod_module_right.stl) | [Views](../media/parts/pod_module_right.png) | 1 | Right internal housing | The opposing box form. The open face and top projections are reversed relative to the left housing. |
+| [`pod_guard_cover.stl`](../pod_guard_cover.stl) | [Views](../media/parts/pod_guard_cover.png) | 2 | Guard panel | A broad flat plate with two large scallops on one edge. Both instances share a name; neither is an exterior side shield. |
+| [`pod_feed_pusher_left.stl`](../pod_feed_pusher_left.stl) | [Views](../media/parts/pod_feed_pusher_left.png) | 1 | Left slider form | A slender stem with a broad top and offset detail at the other end. Use the card to distinguish it from the right variant. |
+| [`pod_feed_pusher_right.stl`](../pod_feed_pusher_right.stl) | [Views](../media/parts/pod_feed_pusher_right.png) | 1 | Right slider form | The opposing stem. Its offset details are handed relative to the left shape, although both look alike edge-on. |
+| [`pod_feed_crank_left.stl`](../pod_feed_crank_left.stl) · **Review** | [Views](../media/parts/pod_feed_crank_left.png) | 1 | Left short arm | A small link with a wide circular opening and raised end. Its short silhouette separates it from the longer slide arm. |
+| [`pod_feed_crank_right.stl`](../pod_feed_crank_right.stl) · **Review** | [Views](../media/parts/pod_feed_crank_right.png) | 1 | Right short arm | The matching short link. The raised end sits on the opposite side in the paired image. |
+| [`slide_crank_left.stl`](../slide_crank_left.stl) | [Views](../media/parts/slide_crank_left.png) | 1 | Left long arm | An elongated flat arm with a circular end. The offset at its narrow tip is easier to see in the second view. |
+| [`slide_crank_right.stl`](../slide_crank_right.stl) | [Views](../media/parts/slide_crank_right.png) | 1 | Right long arm | The companion long arm. Compare the direction of the end feature with the left card rather than judging by length alone. |
 
 ## Test and optional pieces
 
@@ -93,10 +93,10 @@ These historical models give the open view its silhouette. The names describe th
 
 These three entries do not appear in the animation. A coupon is a small test shape used to inspect a feature separately. No measured coupon results are available.
 
-| Two-view card | Role | What to look for |
-|---|---|---|
-| [`pan_mount_test_coupon`](../media/parts/pan_mount_test_coupon.png) | Mounting sample | A long rectangular frame with a large central window and smaller openings near the ends. It represents a local interface on the central hub. |
-| [`foot_pad_stationary_optional`](../media/parts/foot_pad_stationary_optional.png) | Optional pad | A low slab with rounded corners intended to represent the foot contact surface. Its outline is solid, unlike the two perforated test pieces. |
-| [`fit_coupon`](../media/parts/fit_coupon.png) | General fit sample | A flat test plate with multiple dissimilar openings. The mixed shapes distinguish it from the larger single window of the mounting sample. |
+| STL | Card | In display | Role | What to look for |
+|---|---|---:|---|---|
+| [`pan_mount_test_coupon.stl`](../pan_mount_test_coupon.stl) | [Views](../media/parts/pan_mount_test_coupon.png) | 0 | Mounting sample | A long rectangular frame with a large central window and smaller openings near the ends. It represents a local interface on the central hub. |
+| [`foot_pad_stationary_optional.stl`](../foot_pad_stationary_optional.stl) | [Views](../media/parts/foot_pad_stationary_optional.png) | 0 | Optional pad | A low slab with rounded corners intended to represent the foot contact surface. Its outline is solid, unlike the two perforated test pieces. |
+| [`fit_coupon.stl`](../fit_coupon.stl) | [Views](../media/parts/fit_coupon.png) | 0 | General fit sample | A flat test plate with multiple dissimilar openings. The mixed shapes distinguish it from the larger single window of the mounting sample. |
 
 [Inspect the physical component examples →](COMPONENTS.md)

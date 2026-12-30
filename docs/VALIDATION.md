@@ -2,9 +2,22 @@
 
 [Home](../README.md) · [Part atlas](PARTS.md) · [Printing](PRINTING.md) · [Components](COMPONENTS.md) · [Motion](MOTION.md)
 
-**Five exterior STL conversions passed. Physical assembly remains unverified.** The checks apply to the files identified in [SHA256SUMS](../data/SHA256SUMS), not to older archives or every model pictured in the atlas.
+**23 STL files checked, 19 within the 0.1% volume limit, 4 flagged for review.** Physical assembly remains unverified. The [checksums](../data/SHA256SUMS) identify the exact files reviewed.
 
-## Compare the corrected files
+## Additional 18 files
+
+The six frame designs, nine internal designs and three test or optional pieces are the original STL exports. All 18 reopened as single, closed, consistently wound meshes with finite vertices, positive volume and no zero-area faces. Each corresponding STEP file reopened as one valid solid. Four meshes exceeded the volume limit:
+
+| Original STL | Volume difference from STEP | Status |
+|---|---:|---|
+| [turntable.stl](../turntable.stl) | −0.19967% | Review |
+| [tilt_yoke.stl](../tilt_yoke.stl) | −0.11489% | Review |
+| [pod_feed_crank_left.stl](../pod_feed_crank_left.stl) | −0.14609% | Review |
+| [pod_feed_crank_right.stl](../pod_feed_crank_right.stl) | −0.14609% | Review |
+
+The [18-file measurement table](../data/additional.csv) lists dimensions, face counts, volumes, comparison results and source STEP hashes. The other 14 met the volume limit. The detailed bounds and self-intersection checks below apply only to the five exterior files.
+
+## Five corrected exterior files
 
 | Mesh | Triangles | Earlier volume error | Current volume error | Largest bounding-coordinate difference (mm) |
 |---|---:|---:|---:|---:|
@@ -33,7 +46,7 @@ In a checkout or extracted source archive, run from the folder that contains `pe
 sha256sum -c data/SHA256SUMS
 ```
 
-On macOS use `shasum -a 256 -c data/SHA256SUMS`. In PowerShell, `Get-FileHash -Algorithm SHA256 *.stl` prints hashes to compare against the list. Expect five matches. If a hash differs, check the revision and whether the browser saved a GitHub page instead of the raw STL. Re-download before trying a repair.
+On macOS use `shasum -a 256 -c data/SHA256SUMS`. In PowerShell, `Get-FileHash -Algorithm SHA256 *.stl` prints hashes to compare against the list. Expect 23 matches, including the four files marked **Review**. If a hash differs, check the revision and whether the browser saved a GitHub page instead of the raw STL. Re-download before trying a repair.
 
 Matching hashes confirm that your files match this review. Reproducing the STEP comparison also requires the corresponding source solids. [The original five-file revision](https://github.com/xerxes0001/Vados/commit/61aca1e789a17b9436cae98833ab8b0a1838f240) identifies the exact mesh baseline.
 
@@ -48,4 +61,4 @@ Matching hashes confirm that your files match this review. Reproducing the STEP 
 | Electronics | Measured board envelopes, secure supports, connector access, cable movement, power isolation and thermal behaviour. |
 | Stability and control | Actual mass distribution, foot contact, stability and compatible control software. The legacy controller assumed another layout. |
 
-The earlier full CAD run recorded 21 passing targets before the five corrections. It was not rerun for this documentation release. Earlier bundles and manufacturing records are not a substitute for a new assembly review.
+The earlier full CAD run recorded 21 passing targets before the five corrections. It was not rerun for this STL publication. Earlier bundles and manufacturing records are not a substitute for a new assembly review.

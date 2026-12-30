@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Part atlas](PARTS.md) · [Mesh checks](VALIDATION.md) · [Print log](../data/print-log.csv)
 
-The five files represent seven white covers: one left and one right shell, one left and one right shield, and three copies of the same petal. The initial design called for white PLA+ on these cosmetic surfaces. No physical print has been documented. Start with your printer manufacturer’s profile for the actual filament, nozzle and machine.
+This guide covers only the five exterior STLs in the [23-part atlas](PARTS.md). They represent seven white covers: one left and one right shell, one left and one right shield, and three copies of the same petal. The initial design called for white PLA+ on these cosmetic surfaces. No physical print has been documented. Start with your printer manufacturer’s profile for the actual filament, nozzle and machine.
 
 ![Sections through each of the five meshes, at three heights](../media/sections.png)
 
@@ -18,7 +18,7 @@ The five files represent seven white covers: one left and one right shell, one l
 | Shield, left | [`shield_left.stl`](../shield_left.stl) | 78,110 | 65.46 × 106.00 × 132.00 | 141.11 |
 | Shield, right | [`shield_right.stl`](../shield_right.stl) | 78,064 | 65.46 × 106.00 × 132.00 | 141.11 |
 
-**How the numbers were obtained.** A Python script read each binary STL in `Vados/`, took the minimum and maximum of every triangle vertex on each axis, and computed `X = Xmax − Xmin`, `Y = Ymax − Ymin`, and `Z = Zmax − Zmin`. STL has no unit declaration; coordinates are treated here as millimeters. Values are rounded to 0.01 mm. "Z=0 contact" is the summed area of triangles lying in the `Z=0` plane (within 0.001 mm), rounded to 0.01 mm².
+**How the numbers were obtained.** A Python script read the five exterior STLs above, took the minimum and maximum of every triangle vertex on each axis, and computed `X = Xmax − Xmin`, `Y = Ymax − Ymin`, and `Z = Zmax − Zmin`. STL has no unit declaration; coordinates are treated here as millimeters. Values are rounded to 0.01 mm. "Z=0 contact" is the summed area of triangles lying in the `Z=0` plane (within 0.001 mm), rounded to 0.01 mm².
 
 **Mesh observations.** All five files are binary STL, form one connected component, have no boundary edges, no non-manifold edges (every edge is shared by exactly two triangles), consistent winding, no zero-area triangles, and sit within 0.000001 mm of `Z=0` in their file orientation. These are basic topology and geometry observations only; see [the separate self-intersection review](VALIDATION.md) for further checks. Wall thickness and printability remain unverified. Extents are bounding boxes, not wall thickness or minimum feature size.
 
