@@ -24,7 +24,7 @@ IDs follow the earlier stationary design notes. Several lines represent groups o
 |---|---|---|
 | S01 | Freenove ESP32-S3-WROOM camera board, FNK0085 family | Combines computing and imaging. Camera variants change the lens envelope. The carrier, cable clearance and field of view are unresolved. [Board reference](https://github.com/Freenove/Freenove_ESP32_S3_WROOM_Board) |
 | S02–03 | Standard and micro hobby servos | Two size classes of position actuator. Case size, horn shape and output centre differ. The animation uses an artistic motion curve, not a measured response. |
-| S04 | 608ZZ bearing | The bearing concept at the compact waist. The CAD does not verify retention, load capacity or wear. |
+| S04 | 608ZZ bearing | Supports the tilt axis on the left side of the upper frame (`tilt_yoke`). The waist uses a separate printed turntable on the `tripod_core` ring. Bearing retention, load capacity and wear remain unverified. |
 | S05 | Large turntable bearing, retired | The open tripod concept omits the earlier large bearing. The part named `turntable` is a platform, not this retired component. |
 | S06 | PCA9685 controller board | Provides multiple pulse outputs. The outline alone does not account for header height, plug access or board support. [Example board photo](https://www.adafruit.com/product/815) |
 | S07 | Addressable LED ring | Intended for a visible status cue. The photographed pixels above are examples, not the complete ring. [Example ring photo](https://www.adafruit.com/product/1463) |
@@ -61,4 +61,4 @@ The following Wikimedia Commons photographs were resized and re-encoded as JPEGs
 | [ESP32-S3 on paper](https://commons.wikimedia.org/wiki/File:ESP32-S3_on_paper.jpg) | VectorVoyager | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Mini NeoPixel](https://commons.wikimedia.org/wiki/File:Mini_NeoPixel.jpg) | Tristan Robitaille | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
-The [rear-view reference](../media/reference.jpg) was supplied with the original project. Its photographer and separate reuse terms were not recorded. The [project license](../LICENSE) does not grant rights to third-party photographs. Part cards, assembly images, sections and playback frames are digital illustrations derived from the project meshes.
+The [project license](../LICENSE) does not grant rights to third-party photographs. Part cards, [front and rear views](../media/front-rear.png), assembly images, sections and playback frames are digital illustrations derived from the project meshes.

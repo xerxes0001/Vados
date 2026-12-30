@@ -33,8 +33,8 @@ The player uses 80 timeline positions with embedded WebP stills. Repeated images
 
 This is a rendered sequence. There is no collision solver, motor feedback, projectile physics, working firing mechanism or hardware connection. A gap that looks clear from this camera may hide an interference on the far side. See the [open engineering questions](VALIDATION.md#open-engineering-questions).
 
-## Design reference
+## Front and rear views
 
-![Original rear-view reference showing the white body and covered legs](../media/reference.jpg)
+![Closed CAD assembly from the front with two flanking petals and from the rear with one centred petal](../media/front-rear.png)
 
-The supplied rear view inspired the low ovoid silhouette, one centred rear petal and the absence of a tall visible base. Compare it to the closed pose above. The viewing directions differ, and the reference supplies no scale. It is a design reference, not a photograph of a completed OVIS-1 build. [Image credits](COMPONENTS.md#image-credits)
+These renders show the same closed pose from opposite sides. Look for the two narrow openings near the crown in the front view. From behind, the centre seam lines up with the single rear petal. The camera moved between these views; the tripod did not turn. [Image credits](COMPONENTS.md#image-credits)
