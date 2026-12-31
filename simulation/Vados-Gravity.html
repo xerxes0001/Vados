@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OVIS-1 · Gravity magazine</title>
+<style>body{margin:16px auto;padding:0 14px;max-width:620px;background:#0b1524;color:#ecf6ff;font:16px/1.4 system-ui}strong,a{color:#65efda}h1{font-size:24px;margin:.3em 0}video{display:block;width:100%;max-height:60vh;background:#0b1524}nav{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}button{font:inherit;color:inherit;border:1px solid #345072;background:#102339;padding:9px;border-radius:10px}button[aria-pressed=true]{background:#65efda;color:#0b1524}p{color:#bdd1e7}a{margin-right:14px}</style>
+<strong>VADOS / OVIS-1</strong><h1>Gravity magazine</h1>
+<nav><button data-file="Loop" aria-pressed="true">Direct drop</button><button data-file="Off">Gravity off</button><button data-file="Full">Full movie</button></nav>
+<video controls playsinline loop preload="auto" src="Vados-Gravity-Loop.mp4"></video>
+<nav><button id="jump">Drop</button><button id="touch">Contact</button><button data-rate="0.25">¼×</button><button data-rate="0.5">½×</button><button data-rate="1" aria-pressed="true">1×</button></nav>
+<p>Switch between gravity on and off to compare the same moment. The model tracks one BB until first contact. The shot is an illustration.</p>
+<a download href="Vados-Gravity.mp4">Full movie</a><a download href="Vados-Gravity-Loop.mp4">Direct drop</a><a download href="Vados-Gravity-Off.mp4">Gravity off</a>
+<script>
+const v=document.querySelector('video'),buttons=k=>document.querySelectorAll('[data-'+k+']');let mode='Loop',speed=1;
+function choose(k,b){buttons(k).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}
+function playAt(t){v.currentTime=t;v.playbackRate=speed;v.play().catch(()=>{})}
+buttons('file').forEach(b=>b.onclick=()=>{const next=b.dataset.file,t=mode==='Full'?v.currentTime-26.4:v.currentTime;choose('file',b);if(next!==mode){mode=next;v.loop=next!=='Full';v.src='Vados-Gravity'+(v.loop?'-'+next:'')+'.mp4'}playAt(mode==='Full'||t<0||t>=16?0:t)});
+buttons('rate').forEach(b=>b.onclick=()=>{choose('rate',b);speed=+b.dataset.rate;v.playbackRate=speed});
+document.querySelector('#jump').onclick=()=>playAt(mode==='Full'?29.4:3);
+document.querySelector('#touch').onclick=()=>playAt(mode==='Full'?33.2:6.8);
+</script></html>

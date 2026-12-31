@@ -6,6 +6,8 @@
 
 ## Watch or step through the sequence
 
+The timing below refers to the original eight-second loop. For the longer movies and the new side-pod preview, see the [animation archive](../simulation/README.md).
+
 - **On GitHub:** [Open the looping GIF](../simulation/robot.gif). The complete loop lasts eight seconds.
 - **On a phone or computer:** [Download OVIS-1.html](https://github.com/xerxes0001/Vados/raw/refs/heads/main/simulation/OVIS-1.html). Open the saved file in a browser with JavaScript and WebP support. If GitHub displays source text, use **Download raw file** on the [file page](../simulation/OVIS-1.html). No server or package install is needed for playback.
 - **For a still comparison:** pause and drag the timeline. The arrows step one frame at a time, including across the loop boundary. Select a phase to play from its first frame. With reduced motion enabled the player starts paused. The GIF link inside the player needs a connection.

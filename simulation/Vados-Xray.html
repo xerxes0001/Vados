@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vados X-Ray — Concept Player</title>
+<style>
+  :root{
+    --navy:#07182b; --navy2:#0b243c; --card:#0d2a44;
+    --teal:#2dd4bf; --teal2:#14b8a6; --amber:#f5b942;
+    --text:#fff; --muted:#b9cbdd; --line:#1d3d5c;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 50% -10%, #12365a 0%, var(--navy) 55%);
+    color:var(--text); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:20px 16px 40px}
+  header{text-align:center; padding:14px 0 6px}
+  h1{margin:0; font-size:clamp(1.7rem,6vw,2.6rem); letter-spacing:.02em}
+  h1 .x{color:var(--amber)}
+  .sub{color:var(--teal); margin:.35rem 0 0; font-weight:600}
+  .note{color:var(--muted); font-size:.92rem; margin:.4rem auto 0; max-width:38em}
+  section{
+    background:linear-gradient(180deg,var(--card),var(--navy2));
+    border:1px solid var(--line); border-radius:16px;
+    padding:16px; margin:18px 0; box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  h2{margin:0 0 4px; font-size:1.15rem}
+  h2 .dur{color:var(--amber); font-size:.9rem; font-weight:700}
+  p.desc{color:var(--muted); margin:.2rem 0 10px; font-size:.95rem}
+  video{
+    width:100%; height:auto; display:block; background:#000;
+    border-radius:12px; border:1px solid var(--line);
+  }
+  .chapters{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px}
+  button,.btn{
+    appearance:none; border:1px solid var(--line); background:#102f4d; color:var(--text);
+    border-radius:999px; padding:8px 14px; font:inherit; font-size:.92rem; cursor:pointer;
+    text-decoration:none; display:inline-flex; align-items:center; gap:.4em;
+  }
+  button:hover,.btn:hover{border-color:var(--teal)}
+  button.active{background:var(--teal2); border-color:var(--teal); color:#04241f; font-weight:700}
+  button.chapter.active{background:var(--amber); border-color:var(--amber); color:#2a1c00; font-weight:700}
+  .t{color:var(--teal); font-variant-numeric:tabular-nums; font-weight:700}
+  button.chapter.active .t{color:#2a1c00}
+  .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px}
+  .label{color:var(--muted); font-size:.9rem; font-weight:600}
+  label.check{display:inline-flex; gap:.5em; align-items:center; cursor:pointer; font-size:.95rem}
+  input[type=checkbox]{width:1.15em; height:1.15em; accent-color:var(--amber)}
+  .save a{border-color:var(--amber)}
+  .save a:hover{background:var(--amber); color:#2a1c00}
+  footer{color:var(--muted); text-align:center; font-size:.88rem; margin-top:8px}
+  :focus-visible{outline:3px solid var(--teal); outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Vados <span class="x">X-Ray</span></h1>
+    <p class="sub">Full movie &amp; cutaway loop</p>
+    <p class="note">Concept visualization, not measured motion.</p>
+  </header>
+
+  <!-- Main movie -->
+  <section aria-labelledby="main-h">
+    <h2 id="main-h">Main movie <span class="dur">56.4s</span></h2>
+    <p class="desc">Assembly, motion, in-body concept overlay, then return / close.</p>
+    <video id="mainVideo" controls playsinline preload="metadata" src="Vados-Xray.mp4">
+      Your browser does not support the video tag.
+    </video>
+
+    <div class="chapters" aria-label="Main movie chapters">
+      <button type="button" class="chapter" data-target="mainVideo" data-time="0"><span class="t">0:00</span> Assembly</button>
+      <button type="button" class="chapter" data-target="mainVideo" data-time="26"><span class="t">0:26</span> Motion</button>
+      <button type="button" class="chapter" data-target="mainVideo" data-time="30.4"><span class="t">0:30.4</span> In-body concept overlay</button>
+      <button type="button" class="chapter" data-target="mainVideo" data-time="54.4"><span class="t">0:54.4</span> Return / close</button>
+    </div>
+
+    <div class="row" aria-label="Playback speed">
+      <span class="label">Speed:</span>
+      <button type="button" class="speed" data-target="mainVideo" data-rate="0.25">¼×</button>
+      <button type="button" class="speed" data-target="mainVideo" data-rate="0.5">½×</button>
+      <button type="button" class="speed active" data-target="mainVideo" data-rate="1">1×</button>
+    </div>
+
+    <div class="row">
+      <label class="check">
+        <input type="checkbox" id="repeatCutaway">
+        Repeat cutaway <span class="t">30.4–54.4s</span> in main movie
+      </label>
+    </div>
+  </section>
+
+  <!-- Cutaway loop -->
+  <section aria-labelledby="loop-h">
+    <h2 id="loop-h">Cutaway only <span class="dur">24s loop</span></h2>
+    <p class="desc">The in-body cutaway on its own, looping.</p>
+    <video id="loopVideo" controls playsinline loop preload="metadata" src="Vados-Xray-Loop.mp4">
+      Your browser does not support the video tag.
+    </video>
+
+    <div class="chapters" aria-label="Cutaway chapters">
+      <button type="button" class="chapter" data-target="loopVideo" data-time="0"><span class="t">0:00</span> Highlight amber BB</button>
+      <button type="button" class="chapter" data-target="loopVideo" data-time="3"><span class="t">0:03</span> Gravity</button>
+      <button type="button" class="chapter" data-target="loopVideo" data-time="7"><span class="t">0:07</span> Feeder</button>
+      <button type="button" class="chapter" data-target="loopVideo" data-time="12"><span class="t">0:12</span> Spinning wheels</button>
+      <button type="button" class="chapter" data-target="loopVideo" data-time="16"><span class="t">0:16</span> Contact</button>
+      <button type="button" class="chapter" data-target="loopVideo" data-time="18"><span class="t">0:18</span> Exit</button>
+      <button type="button" class="chapter" data-target="loopVideo" data-time="21"><span class="t">0:21</span> Reset</button>
+    </div>
+
+    <div class="row" aria-label="Cutaway playback speed">
+      <span class="label">Speed:</span>
+      <button type="button" class="speed" data-target="loopVideo" data-rate="0.25">¼×</button>
+      <button type="button" class="speed" data-target="loopVideo" data-rate="0.5">½×</button>
+      <button type="button" class="speed active" data-target="loopVideo" data-rate="1">1×</button>
+      <label class="check">
+        <input type="checkbox" id="repeatLoop" checked>
+        Repeat cutaway
+      </label>
+    </div>
+  </section>
+
+  <!-- Save -->
+  <section class="save" aria-labelledby="save-h">
+    <h2 id="save-h">Save movies</h2>
+    <p class="desc">For offline use, save both files next to this page.</p>
+    <div class="row">
+      <a class="btn" href="Vados-Xray.mp4" download>⬇ Save full movie (56.4s)</a>
+      <a class="btn" href="Vados-Xray-Loop.mp4" download>⬇ Save cutaway loop (24s)</a>
+    </div>
+  </section>
+
+  <footer>Concept visualization, not measured motion.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var CUT_START = 30.4, CUT_END = 54.4;
+
+  function byId(id){ return document.getElementById(id); }
+  var main = byId("mainVideo"), loop = byId("loopVideo");
+  main.addEventListener('play', function(){ loop.pause(); });
+  loop.addEventListener('play', function(){ main.pause(); });
+
+  // Chapter / jump buttons: seek and play.
+  document.querySelectorAll("button.chapter").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var v = byId(btn.dataset.target);
+      if(!v) return;
+      v.currentTime = parseFloat(btn.dataset.time) || 0;
+      var p = v.play();
+      if(p && p.catch) p.catch(function(){});
+    });
+  });
+
+  // Speed buttons: 1/4x, 1/2x, 1x (per player).
+  document.querySelectorAll("button.speed").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var v = byId(btn.dataset.target);
+      if(!v) return;
+      v.playbackRate = parseFloat(btn.dataset.rate) || 1;
+      document.querySelectorAll('button.speed[data-target="'+btn.dataset.target+'"]')
+        .forEach(function(b){ b.classList.toggle("active", b === btn); });
+    });
+  });
+
+  // Highlight the current chapter as playback moves.
+  [
+    {v: main, times: [0, 26, 30.4, 54.4]},
+    {v: loop, times: [0, 3, 7, 12, 16, 18, 21]}
+  ].forEach(function(cfg){
+    if(!cfg.v) return;
+    cfg.v.addEventListener("timeupdate", function(){
+      var t = cfg.v.currentTime, idx = 0;
+      cfg.times.forEach(function(s, i){ if(t >= s) idx = i; });
+      document.querySelectorAll('button.chapter[data-target="'+cfg.v.id+'"]')
+        .forEach(function(b, i){ b.classList.toggle("active", i === idx); });
+    });
+  });
+
+  // Repeat cutaway option (main): loop the 30.4-54.4s overlay segment.
+  var repeatCutaway = byId("repeatCutaway");
+  repeatCutaway.addEventListener("change", function(){
+    if(repeatCutaway.checked){
+      main.currentTime = CUT_START;
+      var p = main.play();
+      if(p && p.catch) p.catch(function(){});
+    }
+  });
+  main.addEventListener("timeupdate", function(){
+    if(repeatCutaway.checked && main.currentTime >= CUT_END){
+      main.currentTime = CUT_START;
+    }
+  });
+
+  // Repeat cutaway option (loop player): toggle native looping.
+  var repeatLoop = byId("repeatLoop");
+  repeatLoop.addEventListener("change", function(){
+    loop.loop = repeatLoop.checked;
+  });
+})();
+</script>
+</body>
+</html>

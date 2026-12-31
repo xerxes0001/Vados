@@ -15,8 +15,18 @@
 | See why the STL files overlap | [Raw import versus positioned model](#why-the-files-overlap-in-a-viewer) |
 | Find a part by shape or name | [Labelled view](#read-the-robot-from-the-ground-up) · [All 23 filenames](#all-23-parts) · [Two-view cards](docs/PARTS.md) |
 | Identify the hardware | [What printing leaves out](#what-printing-leaves-out) · [26 inventory entries and photos](docs/COMPONENTS.md) |
-| Study the movement | [Eight-second loop](#watch-the-three-movements) · [Offline player](https://github.com/xerxes0001/Vados/raw/refs/heads/main/simulation/OVIS-1.html) |
+| Study the movement | [Eight-second loop](#watch-the-three-movements) · [Offline player](https://github.com/xerxes0001/Vados/raw/refs/heads/main/simulation/OVIS-1.html) · [All animation versions](simulation/README.md) |
 | Inspect a mesh | [Dimensions](#size-and-materials) · [Exterior print guide](docs/PRINTING.md) · [Results and unresolved issues](#what-has-been-checked) |
+
+## Twin-wheel display preview
+
+![OVIS-1 with a magnified closed display pod and two decorative wheels](media/twin-display.jpg)
+
+[**Watch the 12-second clip**](simulation/twin-display.mp4) · [**Download the offline player**](https://github.com/xerxes0001/Vados/raw/refs/heads/main/simulation/twin-display.html)
+
+Open the downloaded HTML file in a browser. Choose **Spin** to see both wheels, then drag the timeline to freeze the robot and the enlarged view together. The white dots mark rotation. This non-firing display is an illustrated overlay; the STL files and inventory describe the original model.
+
+Find the Studio assembly, Inside, X-ray, gravity, rebound and twin-wheel comparisons in the [animation archive](simulation/README.md).
 
 ## From 23 files to 25 pieces
 
